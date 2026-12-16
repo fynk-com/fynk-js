@@ -42,7 +42,7 @@ const corrections: Correction[] = [
     },
   },
   {
-    reason: '`metadata_uuid` and `changes` are mandatory',
+    reason: 'A metadata value needs `metadata_uuid`, and a bulk update without `changes` does nothing',
     apply: (schemas) =>
       [
         addRequired(schemas.StoreMetadataValueRequest, 'metadata_uuid'),
