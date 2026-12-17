@@ -1,0 +1,34 @@
+# Demo: sign an NDA on your website
+
+A visitor fills in a form, signs the contract and downloads the signed PDF. Built with Next.js and [@fynk/sdk](https://github.com/fynk-com/fynk-js).
+
+## Run it
+
+You need a [fynk account](https://app.fynk.com/register) (the API is part of the 14-day trial) and an [API token](https://app.fynk.com/account-settings/integrations/api) with the roles Document Reader, Document Manager, Template Reader and Template Manager.
+
+```bash
+cp .env.example .env.local # and fill in both values
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The first contract copies the [Mutual NDA](https://fynk.com/en/templates/mutual-nda/) into your account, where you can change its text.
+
+> This sends real contracts. fynk emails the address in the form and the one in `FYNK_SIGNER_EMAIL`, so use two addresses of your own.
+
+## How it works
+
+| File                                               | What it does                                                      |
+| -------------------------------------------------- | ----------------------------------------------------------------- |
+| [`lib/nda.ts`](./lib/nda.ts)                       | Everything that talks to fynk: create, look up, signing link, PDF |
+| [`app/actions.ts`](./app/actions.ts)               | Creates the contract when the form is sent                        |
+| [`app/nda/page.tsx`](./app/nda/page.tsx)           | Shows the stage, and looks again when the visitor has signed      |
+| [`app/nda/sign/route.ts`](./app/nda/sign/route.ts) | Leads the visitor to the signing page                             |
+| [`app/nda/pdf/route.ts`](./app/nda/pdf/route.ts)   | Hands out the PDF once both sides have signed                     |
+
+## Before you put it online
+
+- Replace [`lib/limit.ts`](./lib/limit.ts) with a real rate limit and add a captcha. Otherwise anybody can make your account send emails.
+- The contract belongs to the browser that created it, through a cookie. If visitors should find it again later, add a login.
+- With more than a few visitors, use a [webhook](../../docs/guide.md#webhooks) instead of asking fynk for the stage.
+- Have a lawyer check the text of the NDA.
