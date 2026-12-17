@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   pull-request:
-    if: github.event.repository.visibility == 'public'
+    # Set at the end of the setup. Before the first release exists, the next version would be wrong.
+    if: vars.RELEASES_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

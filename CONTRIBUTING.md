@@ -33,7 +33,7 @@ The examples use the package as you would install it, so build it first. `FYNK_B
 
 ```bash
 npm run build
-FYNK_TOKEN=... node examples/quickstart.ts
+FYNK_TOKEN=... node examples/quickstart.mts
 ```
 
 The demo app in `examples/nda-nextjs` is a project of its own. To run it with your local changes:
@@ -62,6 +62,9 @@ The workflow "Release" keeps a pull request open with the next version. Merging 
 
 Setup, once:
 
-1. npm: add a trusted publisher for this repository with the workflow `release.yml` and the environment `npm`.
-2. GitHub: create the environment `npm`, and allow Actions to create pull requests.
-3. Remove `"private": true` from `package.json`. Until then npm refuses to publish the package.
+1. Remove `"private": true` from `package.json`. Until then npm refuses to publish the package.
+2. Publish version 0.1.0 by hand: `npm stage publish --access public`, then approve it.
+3. Create the GitHub release `v0.1.0` from the same commit. The workflow counts the next version from there.
+4. npm: add a trusted publisher for this repository with the workflow `release.yml` and the environment `npm`. Do this shortly before the next release: npm removes it again if nothing was published with it within two days.
+5. GitHub: create the environment `npm`, and allow Actions to create pull requests.
+6. GitHub: set the Actions variable `RELEASES_ENABLED` to `true`.
