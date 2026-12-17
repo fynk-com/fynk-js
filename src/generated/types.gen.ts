@@ -104,7 +104,7 @@ export type BulkUpdateDynamicFieldRequest = {
      * Values expect the same format as the [Update dynamic field](https://app.fynk.com/v1/docs#/operations/v1.documents.dynamic-fields.update) endpoint.
      */
     values: {
-        [key: string]: string | number | boolean | Array<unknown> | null;
+        [key: string]: null | Array<unknown> | boolean | number | string;
     };
 };
 
@@ -132,7 +132,7 @@ export type BulkUpdateMetadataValueRequest = {
         /**
          * The new value, for a `set` operation. Follows the same format as the Add/Update metadata value endpoints.
          */
-        value?: string | number | boolean | Array<unknown> | null;
+        value?: null | Array<unknown> | boolean | number | string;
     }>;
 };
 
@@ -254,7 +254,7 @@ export type CreateDocumentFromPdfRequest = {
      */
     file_name: string;
     /**
-     * The new document will be created in this stage. One of: `draft`, `done`
+     * The new document will be created in this stage
      */
     initial_stage: 'draft' | 'done';
     /**
@@ -305,7 +305,7 @@ export type CreateDocumentFromTemplateRequest = {
      * Values accept the same format as the [Update dynamic field](https://app.fynk.com/v1/docs#/operations/v1.documents.dynamic-fields.update) endpoint.
      */
     dynamic_field_values?: {
-        [key: string]: string | number | boolean | Array<unknown> | null;
+        [key: string]: null | Array<unknown> | boolean | number | string;
     };
     /**
      * If set, the document will be moved to this stage after creation.
@@ -1091,7 +1091,7 @@ export type StoreMetadataValueRequest = {
     /**
      * The new value for the field
      */
-    value?: string | number | boolean | Array<unknown> | null;
+    value?: null | Array<unknown> | boolean | number | string;
 };
 
 /**
@@ -1306,7 +1306,7 @@ export type TemplateDetailResource = {
     /**
      * This text will be displayed in the email notification sent to users when documents created from this template are ready for signing
      */
-    external_signatory_invitation_message: string;
+    external_signatory_invitation_message: string | null;
     created_at: string | null;
     updated_at: string | null;
     archived_at: string | null;
@@ -1454,7 +1454,7 @@ export type UpdateDynamicFieldRequest = {
     /**
      * The new value for the field
      */
-    value?: string | number | boolean | Array<unknown> | null;
+    value?: null | Array<unknown> | boolean | number | string;
 };
 
 /**
@@ -1498,7 +1498,7 @@ export type UpdateMetadataValueRequest = {
     /**
      * The new value for the field
      */
-    value?: string | number | boolean | Array<unknown> | null;
+    value?: null | Array<unknown> | boolean | number | string;
 };
 
 /**
@@ -1649,6 +1649,15 @@ export type V1DocumentsCreateFromPdfErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsCreateFromPdfError = V1DocumentsCreateFromPdfErrors[keyof V1DocumentsCreateFromPdfErrors];
@@ -1722,6 +1731,15 @@ export type V1DocumentsCreateFromTemplateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsCreateFromTemplateError = V1DocumentsCreateFromTemplateErrors[keyof V1DocumentsCreateFromTemplateErrors];
@@ -1754,15 +1772,15 @@ export type V1DocumentsIndexData = {
          */
         sort_by?: string;
         /**
-         * The direction to sort results in. One of: `asc`, `desc`
+         * The direction to sort results in
          */
         sort_direction?: 'asc' | 'desc';
         filter?: {
             archived?: boolean;
             /**
-             * Finds documents with an expiration date in the past. Sending `false` has no effect.
+             * Finds documents with an expiration date in the past.
              */
-            expired?: boolean;
+            expired?: true;
             /**
              * Text provided here will be used to search various places in the document including the name, plaintext content, metadata, parties, etc. If `sort_by` is not provided, matching results will be returned in order of relevance.
              */
@@ -1772,9 +1790,9 @@ export type V1DocumentsIndexData = {
              */
             teams?: Array<string>;
             /**
-             * Finds documents that are not assigned to any team. May be combined with the `teams` filter to find documents that are in the given `teams` **or** are unassigned. Sending `false` has no effect.
+             * Finds documents that are not assigned to any team. May be combined with the `teams` filter to find documents that are in the given `teams` **or** are unassigned.
              */
-            team_unassigned?: boolean;
+            team_unassigned?: true;
             /**
              * List of one or more [template](https://app.fynk.com/v1/docs#/#templates) UUIDs. Matches documents created from **any** of the given templates.
              */
@@ -1788,9 +1806,9 @@ export type V1DocumentsIndexData = {
              */
             tags?: Array<string>;
             /**
-             * Changes `tags` behavior to only match documents that have **all** of the given tags. Sending `false` has no effect.
+             * Changes `tags` behavior to only match documents that have **all** of the given tags.
              */
-            tag_and?: boolean;
+            tag_and?: true;
             /**
              * List of one or more [tag](https://app.fynk.com/v1/docs#/operations/v1.tags.index) UUIDs to exclude. Documents with **any** of these tags will be excluded from the result.
              */
@@ -1804,10 +1822,10 @@ export type V1DocumentsIndexData = {
              */
             origins?: Array<DocumentOrigin>;
             /**
-             * Either `has_any` or `has_open`. `has_any` will find documents that have at least one discussion (regardless of current status). `has_open` will find only documents that have at least one open discussion.
+             * `has_any` will find documents that have at least one discussion (regardless of current status). `has_open` will find only documents that have at least one open discussion.
              */
             discussions?: 'has_any' | 'has_open';
-            [key: string]: string | boolean | Array<string> | Array<string> | Array<string> | Array<string> | Array<string> | Array<DocumentStage> | Array<DocumentOrigin> | 'has_any' | 'has_open' | undefined;
+            [key: string]: string | boolean | true | Array<string> | Array<string> | Array<string> | Array<string> | Array<string> | Array<DocumentStage> | Array<DocumentOrigin> | 'has_any' | 'has_open' | undefined;
         };
     };
     url: '/documents';
@@ -1850,6 +1868,15 @@ export type V1DocumentsIndexErrors = {
         errors: {
             [key: string]: Array<string>;
         };
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -1986,6 +2013,15 @@ export type V1TemplatesIndexErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1TemplatesIndexError = V1TemplatesIndexErrors[keyof V1TemplatesIndexErrors];
@@ -2080,6 +2116,15 @@ export type V1DocumentsRevisionsLatestPdfShowErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsRevisionsLatestPdfShowError = V1DocumentsRevisionsLatestPdfShowErrors[keyof V1DocumentsRevisionsLatestPdfShowErrors];
@@ -2134,6 +2179,15 @@ export type V1DocumentsRevisionsLatestPdfDownloadErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -2199,6 +2253,15 @@ export type V1DocumentsStageTransitionsReviewErrors = {
          * An identifier for the type of error that occurred.
          */
         error_type: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -2287,6 +2350,15 @@ export type V1DocumentsStageTransitionsSigningErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsStageTransitionsSigningError = V1DocumentsStageTransitionsSigningErrors[keyof V1DocumentsStageTransitionsSigningErrors];
@@ -2359,6 +2431,15 @@ export type V1DocumentsStageTransitionsDoneErrors = {
          */
         error_type: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsStageTransitionsDoneError = V1DocumentsStageTransitionsDoneErrors[keyof V1DocumentsStageTransitionsDoneErrors];
@@ -2418,6 +2499,15 @@ export type V1DocumentsDestroyErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsDestroyError = V1DocumentsDestroyErrors[keyof V1DocumentsDestroyErrors];
@@ -2470,6 +2560,15 @@ export type V1DocumentsShowErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -2549,6 +2648,15 @@ export type V1DocumentsUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsUpdateError = V1DocumentsUpdateErrors[keyof V1DocumentsUpdateErrors];
@@ -2608,6 +2716,15 @@ export type V1DocumentsArchiveErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsArchiveError = V1DocumentsArchiveErrors[keyof V1DocumentsArchiveErrors];
@@ -2662,6 +2779,15 @@ export type V1DocumentsUnarchiveErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -2755,6 +2881,15 @@ export type V1DocumentsCommentsIndexErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsCommentsIndexError = V1DocumentsCommentsIndexErrors[keyof V1DocumentsCommentsIndexErrors];
@@ -2818,6 +2953,15 @@ export type V1DocumentsCommentsShowErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsCommentsShowError = V1DocumentsCommentsShowErrors[keyof V1DocumentsCommentsShowErrors];
@@ -2872,6 +3016,15 @@ export type V1DocumentsConditionsIndexErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -2961,6 +3114,15 @@ export type V1DocumentsDynamicFieldsIndexErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsDynamicFieldsIndexError = V1DocumentsDynamicFieldsIndexErrors[keyof V1DocumentsDynamicFieldsIndexErrors];
@@ -3034,6 +3196,15 @@ export type V1DocumentsDynamicFieldsBulkUpdateErrors = {
         errors: {
             [key: string]: Array<string>;
         };
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -3113,6 +3284,15 @@ export type V1DocumentsDynamicFieldsUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsDynamicFieldsUpdateError = V1DocumentsDynamicFieldsUpdateErrors[keyof V1DocumentsDynamicFieldsUpdateErrors];
@@ -3167,6 +3347,15 @@ export type V1DocumentsAttachmentsIndexErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -3246,6 +3435,15 @@ export type V1DocumentsAttachmentsStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsAttachmentsStoreError = V1DocumentsAttachmentsStoreErrors[keyof V1DocumentsAttachmentsStoreErrors];
@@ -3309,6 +3507,15 @@ export type V1DocumentsAttachmentsDestroyErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsAttachmentsDestroyError = V1DocumentsAttachmentsDestroyErrors[keyof V1DocumentsAttachmentsDestroyErrors];
@@ -3365,6 +3572,15 @@ export type V1DocumentsAttachmentsShowErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -3448,6 +3664,15 @@ export type V1DocumentsAttachmentsUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsAttachmentsUpdateError = V1DocumentsAttachmentsUpdateErrors[keyof V1DocumentsAttachmentsUpdateErrors];
@@ -3502,6 +3727,15 @@ export type V1DocumentsDocumentFileStorageIndexErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -3581,6 +3815,15 @@ export type V1DocumentsDocumentFileStorageStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsDocumentFileStorageStoreError = V1DocumentsDocumentFileStorageStoreErrors[keyof V1DocumentsDocumentFileStorageStoreErrors];
@@ -3644,6 +3887,15 @@ export type V1DocumentsDocumentFileStorageShowErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsDocumentFileStorageShowError = V1DocumentsDocumentFileStorageShowErrors[keyof V1DocumentsDocumentFileStorageShowErrors];
@@ -3698,6 +3950,15 @@ export type V1DocumentsMetadataValuesIndexErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -3777,6 +4038,15 @@ export type V1DocumentsMetadataValuesStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsMetadataValuesStoreError = V1DocumentsMetadataValuesStoreErrors[keyof V1DocumentsMetadataValuesStoreErrors];
@@ -3851,6 +4121,15 @@ export type V1DocumentsMetadataValuesBulkUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsMetadataValuesBulkUpdateError = V1DocumentsMetadataValuesBulkUpdateErrors[keyof V1DocumentsMetadataValuesBulkUpdateErrors];
@@ -3909,6 +4188,15 @@ export type V1DocumentsMetadataValuesDestroyErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -3990,6 +4278,15 @@ export type V1DocumentsMetadataValuesUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsMetadataValuesUpdateError = V1DocumentsMetadataValuesUpdateErrors[keyof V1DocumentsMetadataValuesUpdateErrors];
@@ -4044,6 +4341,15 @@ export type V1DocumentsPartiesIndexErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -4136,6 +4442,15 @@ export type V1DocumentsPartiesStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsPartiesStoreError = V1DocumentsPartiesStoreErrors[keyof V1DocumentsPartiesStoreErrors];
@@ -4227,6 +4542,15 @@ export type V1DocumentsPartiesUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsPartiesUpdateError = V1DocumentsPartiesUpdateErrors[keyof V1DocumentsPartiesUpdateErrors];
@@ -4305,6 +4629,15 @@ export type V1DocumentsUsersIndexErrors = {
         errors: {
             [key: string]: Array<string>;
         };
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -4393,6 +4726,15 @@ export type V1DocumentsUsersStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsUsersStoreError = V1DocumentsUsersStoreErrors[keyof V1DocumentsUsersStoreErrors];
@@ -4468,6 +4810,15 @@ export type V1DocumentsUsersDestroyErrors = {
          * An identifier for the type of error that occurred.
          */
         error_type: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -4558,6 +4909,15 @@ export type V1DocumentsUsersUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsUsersUpdateError = V1DocumentsUsersUpdateErrors[keyof V1DocumentsUsersUpdateErrors];
@@ -4621,6 +4981,15 @@ export type V1DocumentsUsersPersonalLinkDestroyErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsUsersPersonalLinkDestroyError = V1DocumentsUsersPersonalLinkDestroyErrors[keyof V1DocumentsUsersPersonalLinkDestroyErrors];
@@ -4677,6 +5046,15 @@ export type V1DocumentsUsersPersonalLinkShowErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -4759,6 +5137,15 @@ export type V1DocumentsUsersPersonalLinkUpdateErrors = {
         errors: {
             [key: string]: Array<string>;
         };
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -4851,6 +5238,15 @@ export type V1DocumentsUsersPersonalLinkStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsUsersPersonalLinkStoreError = V1DocumentsUsersPersonalLinkStoreErrors[keyof V1DocumentsUsersPersonalLinkStoreErrors];
@@ -4910,6 +5306,15 @@ export type V1DocumentsPublicLinkDestroyErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsPublicLinkDestroyError = V1DocumentsPublicLinkDestroyErrors[keyof V1DocumentsPublicLinkDestroyErrors];
@@ -4962,6 +5367,15 @@ export type V1DocumentsPublicLinkShowErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -5040,6 +5454,15 @@ export type V1DocumentsPublicLinkUpdateErrors = {
         errors: {
             [key: string]: Array<string>;
         };
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -5128,6 +5551,15 @@ export type V1DocumentsPublicLinkStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsPublicLinkStoreError = V1DocumentsPublicLinkStoreErrors[keyof V1DocumentsPublicLinkStoreErrors];
@@ -5202,6 +5634,15 @@ export type V1DocumentsSignatoriesOrderErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsSignatoriesOrderError = V1DocumentsSignatoriesOrderErrors[keyof V1DocumentsSignatoriesOrderErrors];
@@ -5256,6 +5697,15 @@ export type V1DocumentsSignatoriesIndexErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -5348,6 +5798,15 @@ export type V1DocumentsSignatoriesStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsSignatoriesStoreError = V1DocumentsSignatoriesStoreErrors[keyof V1DocumentsSignatoriesStoreErrors];
@@ -5423,6 +5882,15 @@ export type V1DocumentsSignatoriesDestroyErrors = {
          * An identifier for the type of error that occurred.
          */
         error_type: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -5513,6 +5981,15 @@ export type V1DocumentsSignatoriesUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsSignatoriesUpdateError = V1DocumentsSignatoriesUpdateErrors[keyof V1DocumentsSignatoriesUpdateErrors];
@@ -5567,6 +6044,15 @@ export type V1DocumentsLinkedDocumentsIndexErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -5646,6 +6132,15 @@ export type V1DocumentsLinkedDocumentsStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsLinkedDocumentsStoreError = V1DocumentsLinkedDocumentsStoreErrors[keyof V1DocumentsLinkedDocumentsStoreErrors];
@@ -5709,6 +6204,15 @@ export type V1DocumentsLinkedDocumentsDestroyErrors = {
          */
         message: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentsLinkedDocumentsDestroyError = V1DocumentsLinkedDocumentsDestroyErrors[keyof V1DocumentsLinkedDocumentsDestroyErrors];
@@ -5761,6 +6265,15 @@ export type V1TemplatesShowErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -5820,6 +6333,15 @@ export type V1GlobalTemplatesShowErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -5885,6 +6407,15 @@ export type V1GlobalTemplatesCloneErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1GlobalTemplatesCloneError = V1GlobalTemplatesCloneErrors[keyof V1GlobalTemplatesCloneErrors];
@@ -5929,6 +6460,15 @@ export type V1FileUploadsDocumentPdfCreateErrors = {
          * An identifier for the type of error that occurred. Only present when the request was denied by an account-level restriction (e.g. a credit limit) rather than a generic authorization failure.
          */
         error_type?: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -5990,6 +6530,15 @@ export type V1FileUploadsDocumentFileStorageCreateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1FileUploadsDocumentFileStorageCreateError = V1FileUploadsDocumentFileStorageCreateErrors[keyof V1FileUploadsDocumentFileStorageCreateErrors];
@@ -6050,6 +6599,15 @@ export type V1FileUploadsDocumentAttachmentCreateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1FileUploadsDocumentAttachmentCreateError = V1FileUploadsDocumentAttachmentCreateErrors[keyof V1FileUploadsDocumentAttachmentCreateErrors];
@@ -6095,6 +6653,15 @@ export type V1DocumentTypesIndexErrors = {
          */
         error_type?: string;
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1DocumentTypesIndexError = V1DocumentTypesIndexErrors[keyof V1DocumentTypesIndexErrors];
@@ -6139,6 +6706,15 @@ export type V1MetadataIndexErrors = {
          * An identifier for the type of error that occurred. Only present when the request was denied by an account-level restriction (e.g. a credit limit) rather than a generic authorization failure.
          */
         error_type?: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -6200,6 +6776,15 @@ export type V1MetadataStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1MetadataStoreError = V1MetadataStoreErrors[keyof V1MetadataStoreErrors];
@@ -6254,6 +6839,15 @@ export type V1MetadataDestroyErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -6331,6 +6925,15 @@ export type V1MetadataUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1MetadataUpdateError = V1MetadataUpdateErrors[keyof V1MetadataUpdateErrors];
@@ -6401,6 +7004,15 @@ export type V1TagsIndexErrors = {
         errors: {
             [key: string]: Array<string>;
         };
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
     };
 };
 
@@ -6497,6 +7109,15 @@ export type V1TagsStoreErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1TagsStoreError = V1TagsStoreErrors[keyof V1TagsStoreErrors];
@@ -6551,6 +7172,15 @@ export type V1TagsDestroyErrors = {
      * Not found
      */
     404: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */
@@ -6628,6 +7258,15 @@ export type V1TagsUpdateErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1TagsUpdateError = V1TagsUpdateErrors[keyof V1TagsUpdateErrors];
@@ -6699,6 +7338,15 @@ export type V1TeamsIndexErrors = {
             [key: string]: Array<string>;
         };
     };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
 };
 
 export type V1TeamsIndexError = V1TeamsIndexErrors[keyof V1TeamsIndexErrors];
@@ -6761,6 +7409,15 @@ export type V1ApiTokensShowMeErrors = {
      * Unauthenticated
      */
     401: {
+        /**
+         * Error overview.
+         */
+        message: string;
+    };
+    /**
+     * The API token has exceeded a [rate limit](https://app.fynk.com/v1/docs#/#rate-limits). The `Retry-After` header contains the number of seconds to wait.
+     */
+    429: {
         /**
          * Error overview.
          */

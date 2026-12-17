@@ -10,10 +10,6 @@ export type Json = any;
 
 export const DOCS_URL = 'https://app.fynk.com/v1/docs';
 
-const REQUEST_VALUE = {
-  anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'array', items: {} }, { type: 'null' }],
-};
-
 interface Correction {
   reason: string;
   /** Returns false if the spec is already right. */
@@ -22,64 +18,16 @@ interface Correction {
 
 const corrections: Correction[] = [
   {
-    reason: 'A number field takes JSON numbers, but `value` does not list them',
-    apply(schemas) {
-      const changes = schemas.BulkUpdateMetadataValueRequest.properties.changes.items.properties;
-      const holders: [Json, string][] = [
-        [schemas.UpdateDynamicFieldRequest.properties, 'value'],
-        [schemas.StoreMetadataValueRequest.properties, 'value'],
-        [schemas.UpdateMetadataValueRequest.properties, 'value'],
-        [schemas.BulkUpdateDynamicFieldRequest.properties.values, 'additionalProperties'],
-        [schemas.CreateDocumentFromTemplateRequest.properties.dynamic_field_values, 'additionalProperties'],
-        [changes, 'value'],
-      ];
-      const wrong = holders.filter(([holder, key]) => !JSON.stringify(holder[key]).includes('"number"'));
-      for (const [holder, key] of wrong) {
-        const { type: _, anyOf: __, ...annotations } = holder[key];
-        holder[key] = { ...annotations, ...REQUEST_VALUE };
-      }
-      return wrong.length > 0;
-    },
-  },
-  {
-    reason: 'A metadata value needs `metadata_uuid`, and a bulk update without `changes` does nothing',
-    apply: (schemas) =>
-      [
-        addRequired(schemas.StoreMetadataValueRequest, 'metadata_uuid'),
-        addRequired(schemas.BulkUpdateMetadataValueRequest, 'changes'),
-      ].some(Boolean),
-  },
-  {
-    reason: 'The template and the type of a document are null when it has none',
-    apply: (schemas) =>
-      [
-        makeNullable(schemas.DocumentDetailResource.properties.template_uuid),
-        makeNullable(schemas.DocumentDetailResource.properties.document_type_uuid),
-        makeNullable(schemas.DocumentMinimalResource.properties.template_uuid),
-      ].some(Boolean),
-  },
-  {
-    reason: '`initial_stage` of create-from-pdf only takes two values',
-    apply: (schemas) => addEnum(schemas.CreateDocumentFromPdfRequest.properties.initial_stage, ['draft', 'done']),
-  },
-  {
-    reason: 'The query parameters of the document list are all typed as strings',
-    apply(_, spec) {
-      const parameters: Json[] = spec.paths['/documents'].get.parameters;
-      const find = (name: string) => parameters.find((parameter) => parameter.name === name);
-      const page = find('page');
-      const perPage = find('per_page');
-      const wrong = page.schema.type === 'string';
-      page.schema = { type: 'integer', minimum: 1 };
-      perPage.schema = { type: 'integer', minimum: 1, maximum: 100 };
-      addEnum(find('sort_direction').schema, ['asc', 'desc']);
-      addEnum(find('filter[discussions]').schema, ['has_any', 'has_open']);
-      find('filter[stages]').schema.itemRef = '#/components/schemas/DocumentStage';
-      find('filter[origins]').schema.itemRef = '#/components/schemas/DocumentOrigin';
-      return wrong;
-    },
+    reason: 'A bulk update of metadata values without `changes` does nothing',
+    apply: (schemas) => addRequired(schemas.BulkUpdateMetadataValueRequest, 'changes'),
   },
 ];
+
+/** The values that a comma-separated list may contain, where the spec only names them in the description. */
+const LIST_ITEMS: Record<string, string> = {
+  'filter[stages]': '#/components/schemas/DocumentStage',
+  'filter[origins]': '#/components/schemas/DocumentOrigin',
+};
 
 export function prepareSpec(source: Json): Json {
   const spec = absolutizeLinks(structuredClone(source));
@@ -122,6 +70,7 @@ function foldInlineBodyIntoSchema(operation: Json, schemas: Json): void {
   const [{ $ref }, inline] = content.schema.allOf;
   const schema = schemas[$ref.split('/').pop()];
   schema.properties = { ...schema.properties, ...inline.properties };
+  schema.required = [...new Set([...(schema.required ?? []), ...(inline.required ?? [])])];
   content.schema = { $ref };
 }
 
@@ -153,14 +102,16 @@ function groupFilters(operation: Json): void {
   ];
 }
 
-function filterSchema({ schema, description, example }: Json): Json {
+function filterSchema({ name, schema, description, example }: Json): Json {
   if (description?.startsWith('Comma-separated list')) {
-    return { type: 'array', items: schema.itemRef ? { $ref: schema.itemRef } : { type: 'string' } };
+    const $ref = LIST_ITEMS[name];
+    return { type: 'array', items: $ref ? { $ref } : { type: 'string' } };
   }
-  const values: string[] = schema.enum ?? [example];
+  const allowed: string[] | undefined = schema.const === undefined ? schema.enum : [schema.const];
+  const values = allowed ?? [example];
   if (values.every((value) => value === 'true' || value === 'false')) {
     // Some filters reject "false".
-    return schema.enum?.length === 1 ? { type: 'boolean', const: true } : { type: 'boolean' };
+    return allowed?.length === 1 ? { type: 'boolean', const: true } : { type: 'boolean' };
   }
   return schema;
 }
@@ -168,17 +119,5 @@ function filterSchema({ schema, description, example }: Json): Json {
 function addRequired(schema: Json, property: string): boolean {
   if (schema.required?.includes(property)) return false;
   schema.required = [...(schema.required ?? []), property];
-  return true;
-}
-
-function makeNullable(schema: Json): boolean {
-  if (schema.type !== 'string') return false;
-  schema.type = ['string', 'null'];
-  return true;
-}
-
-function addEnum(schema: Json, values: string[]): boolean {
-  if (schema.enum) return false;
-  schema.enum = values;
   return true;
 }
