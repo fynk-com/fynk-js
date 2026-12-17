@@ -50,22 +50,25 @@ This creates your first contract as a draft. Only people in your fynk account ca
 
 ```bash
 npm install @fynk/sdk
-curl -O https://raw.githubusercontent.com/fynk-com/fynk-js/main/examples/quickstart.ts
-FYNK_TOKEN=your-token npx tsx quickstart.ts
+curl -O https://raw.githubusercontent.com/fynk-com/fynk-js/main/examples/quickstart.mts
+FYNK_TOKEN=your-token node quickstart.mts
 ```
+
+Node runs TypeScript files from version 22.18. With an older one, use `npx tsx quickstart.mts`.
 
 ### Send it for signature
 
-With `initial_stage: 'signing'`, or later with `moveToSigning()`, it becomes a real contract: fynk emails everyone who has to sign. Each party needs at least one signatory, also yours. Use your own addresses while you try things out.
+With `initial_stage: 'signing'`, or later with `moveToSigning()`, it becomes a real contract: fynk emails everyone who has to sign. Each party needs at least one signatory, also yours. While you try things out, use addresses of your own, for example `you+customer@your-company.com`.
 
 ```ts
 await fynk.documents.moveToSigning(contract.uuid);
 ```
 
-You can also show the signing page in your own application. Give the link only to the person it is for. Before they sign, fynk checks who they are with a one-time code by email.
+You can also show the signing page in your own application, for everyone who is not a user of your fynk account. Give the link only to the person it is for. Before they sign, fynk checks who they are with a one-time code by email.
 
 ```ts
-const [signatory] = await fynk.documents.signatories.list(contract.uuid);
+const signatories = await fynk.documents.signatories.list(contract.uuid);
+const signatory = signatories.find(({ email }) => email === customer.email)!;
 const { url } = await fynk.documents.users.personalLink.create(contract.uuid, signatory.uuid);
 ```
 

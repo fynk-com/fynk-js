@@ -44,7 +44,7 @@ This gets an upload URL, uploads the file and creates the document. Set `initial
 
 ## Signing links
 
-fynk emails each signatory an invitation. To show the signing page in your own application, use a personal link. It works once the document has left the draft stage, for people who are not users of your fynk account.
+fynk emails each signatory an invitation. To show the signing page in your own application, use a personal link. It works once the document has left the draft stage, and only for people who are not users of your fynk account: for them, `has_account_user` is `false`. Users of your account sign from the email or in fynk.
 
 ```ts
 const signatories = await fynk.documents.signatories.list(document.uuid);

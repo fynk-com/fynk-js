@@ -2,7 +2,7 @@
  * Your first contract: copies the "Mutual NDA" from the fynk template library into your account and creates a draft
  * from it. Only people in your account see a draft, and nobody gets an email.
  *
- *   FYNK_TOKEN=... node examples/quickstart.ts
+ *   FYNK_TOKEN=... node examples/quickstart.mts
  *
  * The token needs the roles "Document Manager", "Template Reader" and "Template Manager".
  */
@@ -16,10 +16,9 @@ const fynk = new Fynk({ baseUrl: process.env.FYNK_BASE_URL });
 
 try {
   const template = (await findTemplate()) ?? (await copyTemplate());
-  // One of the two parties is already filled in with the name of your account.
-  const { account } = await fynk.me();
-  const otherParty = template.parties.find((party) => party.entity_name !== account.name);
-  if (!otherParty) throw new Error(`The template "${template.name}" has no party outside of your account`);
+  // Your own party already has a name, the other one is still empty.
+  const otherParty = template.parties.find((party) => !party.entity_name) ?? template.parties.at(-1);
+  if (!otherParty) throw new Error(`The template "${template.name}" has no parties`);
 
   const document = await fynk.documents.createFromTemplate({
     template_uuid: template.uuid,

@@ -42,7 +42,7 @@ const signatory = signatories.find(({ email }) => email === signer.email)!;
 const { url } = await fynk.documents.users.personalLink.create(document.uuid, signatory.uuid);
 ```
 
-Each person has at most one active link. A second `create()` fails with 409, so use `personalLink.get()` first when the link may exist. Give the link only to the person it is for, and do not log it.
+The link only works for people with `has_account_user: false`. Users of the fynk account, often the person you are working for, sign from the email or in fynk, and `create()` fails for them. Each person has at most one active link. A second `create()` fails with 409, so use `personalLink.get()` first when the link may exist. Give the link only to the person it is for, and do not log it.
 
 ## Other tasks
 
