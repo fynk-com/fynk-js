@@ -30,6 +30,10 @@ export function NdaForm() {
         <input name="company" defaultValue={visitor?.company} autoComplete="organization" required maxLength={100} />
       </label>
       <label>
+        Country of the company
+        <input name="country" defaultValue={visitor?.country} autoComplete="country-name" required maxLength={100} />
+      </label>
+      <label>
         Work email
         <input name="email" type="email" defaultValue={visitor?.email} autoComplete="email" required maxLength={255} />
       </label>

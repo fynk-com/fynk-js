@@ -1,6 +1,7 @@
 import 'server-only';
 import { Fynk, FynkApiError } from '@fynk/sdk';
 import type { NdaSession } from './session';
+import { getTerms } from './terms';
 
 /** https://fynk.com/en/templates/mutual-nda/ */
 const MUTUAL_NDA_UUID = '807870f0-0b0a-47c1-8a8b-7babb9818275';
@@ -11,6 +12,7 @@ export interface Visitor {
   lastName: string;
   email: string;
   company: string;
+  country: string;
 }
 
 let client: Fynk | undefined;
@@ -24,13 +26,18 @@ function fynk(): Fynk {
 
 /** Creates the contract and sends it to both sides. */
 export async function createNda(visitor: Visitor): Promise<NdaSession> {
-  const { uuid, us, them, accountName, fieldValues } = await getTemplate();
+  const { uuid, us, them, ourName, fieldNames } = await getTemplate();
+  // Leaves out what you removed from the template.
+  const terms = Object.entries(getTerms(visitor)).filter(([name]) => fieldNames.includes(name));
 
   const document = await fynk().documents.createFromTemplate({
     template_uuid: uuid,
     name: `NDA with ${visitor.company}`,
-    dynamic_field_values: fieldValues(),
-    parties: { [us]: { entity_name: accountName }, [them]: { entity_name: visitor.company } },
+    dynamic_field_values: Object.fromEntries(terms),
+    parties: {
+      ...(ourName && { [us]: { entity_name: ourName } }),
+      [them]: { entity_name: visitor.company },
+    },
     signatories: {
       [us]: [{ email: signerEmail() }],
       [them]: [{ email: visitor.email, first_name: visitor.firstName, last_name: visitor.lastName }],
@@ -110,22 +117,17 @@ async function prepareTemplate() {
     }));
 
   const [{ parties, dynamic_fields = [] }, { account }] = await Promise.all([fynk().templates.get(uuid), fynk().me()]);
-  // Your own party already has a name, the other one is still empty.
-  const them = parties.find(({ entity_name }) => !entity_name) ?? parties.at(-1);
-  const us = parties.find((party) => party !== them);
+  // Right after copying, both parties can be empty. Then you are the first one.
+  const us = parties.find(({ is_internal_party, entity_name }) => is_internal_party || entity_name) ?? parties[0];
+  const them = parties.find((party) => party !== us);
   if (!us || !them) throw new Error(`The template "${TEMPLATE_NAME}" needs two parties`);
 
   return {
     uuid,
     us: us.ref_uuid,
     them: them.ref_uuid,
-    accountName: account.name,
-    fieldValues: () => {
-      const values: Record<string, string> = {
-        'Effective Date': new Date().toISOString().slice(0, 10),
-        'Agreement purpose': 'exploring a possible cooperation',
-      };
-      return Object.fromEntries(Object.entries(values).filter(([name]) => dynamic_fields.some((f) => f.name === name)));
-    },
+    // If you link the party to a saved company in fynk, its name comes from there and cannot be changed here.
+    ourName: us.is_internal_party ? undefined : account.name,
+    fieldNames: dynamic_fields.map(({ name }) => name),
   };
 }

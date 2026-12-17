@@ -21,6 +21,7 @@ Open http://localhost:3000. The first contract copies the [Mutual NDA](https://f
 | File                                               | What it does                                                      |
 | -------------------------------------------------- | ----------------------------------------------------------------- |
 | [`lib/nda.ts`](./lib/nda.ts)                       | Everything that talks to fynk: create, look up, signing link, PDF |
+| [`lib/terms.ts`](./lib/terms.ts)                   | What fills the blanks in the NDA, such as its term and the law    |
 | [`app/actions.ts`](./app/actions.ts)               | Creates the contract when the form is sent                        |
 | [`app/nda/page.tsx`](./app/nda/page.tsx)           | Shows the stage, and looks again when the visitor has signed      |
 | [`app/nda/sign/route.ts`](./app/nda/sign/route.ts) | Leads the visitor to the signing page                             |
@@ -31,4 +32,4 @@ Open http://localhost:3000. The first contract copies the [Mutual NDA](https://f
 - Replace [`lib/limit.ts`](./lib/limit.ts) with a real rate limit and add a captcha. Otherwise anybody can make your account send emails.
 - The contract belongs to the browser that created it, through a signed cookie. If visitors should find it again later, add a login.
 - With more than a few visitors, use a [webhook](../../docs/guide.md#webhooks) instead of asking fynk for the stage.
-- Have a lawyer check the text of the NDA.
+- Put the terms of your company into [`lib/terms.ts`](./lib/terms.ts), and have a lawyer check the NDA.

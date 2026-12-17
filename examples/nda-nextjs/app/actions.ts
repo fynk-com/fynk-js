@@ -18,6 +18,7 @@ export async function submitForm(_previous: FormState, form: FormData): Promise<
     firstName: read('firstName'),
     lastName: read('lastName'),
     company: read('company'),
+    country: read('country'),
     email: read('email').toLowerCase(),
   };
   if (Object.values(visitor).some((value) => !value)) {
