@@ -1,192 +1,111 @@
 # fynk SDK for TypeScript
 
-The official SDK for the [fynk API](https://app.fynk.com/v1/docs): create contracts, send them for signing and get the signed PDFs.
+**Contracts your code and your AI agents can legally act on.**
 
-- All operations of the API, with types for every request and response
-- Retries, pagination, PDF upload and webhook signatures
-- Node 20 and newer, ESM and CommonJS, no dependencies
+Create contracts from your own templates, send them for signature and get the signed PDF back. Your code or agent does the work. People sign, with a simple, advanced or qualified electronic signature (SES, AES, QES) under eIDAS. Hosted in the EU, with every step in the audit trail.
 
-> **For servers only.** Anyone who has your API token can read and change the documents in your account. Never use this package in a browser or a mobile app.
+[![npm](https://img.shields.io/npm/v/%40fynk%2Fsdk?color=0066ff)](https://www.npmjs.com/package/@fynk/sdk)
+[![CI](https://github.com/fynk-com/fynk-js/actions/workflows/ci.yml/badge.svg)](https://github.com/fynk-com/fynk-js/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-0066ff)](./LICENSE)
 
-## Install
+![Code on the left, the signed contract it created on the right](https://raw.githubusercontent.com/fynk-com/fynk-js/main/assets/readme.png)
 
-```bash
-npm install @fynk/sdk
-```
+[Quickstart](#quickstart) · [Guide](./docs/guide.md) · [All methods](./api.md) · [Examples](./examples) · [For coding agents](./AGENTS.md) · [API docs](https://app.fynk.com/v1/docs)
 
-You need an API token with the role "Document Manager". The owner of your fynk account can [create one](https://app.fynk.com/account-settings/integrations/api). Put it into the environment variable `FYNK_TOKEN`.
-
-## Create a contract and send it for signing
+## JSON in. Signed contract out.
 
 ```ts
 import { Fynk } from '@fynk/sdk';
 
-const fynk = new Fynk(); // or new Fynk({ token })
+const fynk = new Fynk(); // reads FYNK_TOKEN
 
-const document = await fynk.documents.createFromTemplate({
+const contract = await fynk.documents.createFromTemplate({
   template_uuid: '4df1e60a-0114-4dce-89e7-8c5ad397fcf2',
-  name: 'Employment Contract Alex Smith',
-  dynamic_field_values: { 'Job Title': 'Software Engineer' },
-  parties: { Employee: { entity_name: 'Alex Smith' } },
-  signatories: { Employee: [{ email: 'alex.smith@example.com', first_name: 'Alex', last_name: 'Smith' }] },
-  initial_stage: 'signing',
+  name: `Service agreement with ${customer.company}`,
+  dynamic_field_values: { Project: 'Website relaunch' },
+  parties: { Customer: { entity_name: customer.company } },
+  signatories: {
+    Customer: [{ email: customer.email, first_name: customer.firstName, last_name: customer.lastName }],
+  },
+  initial_stage: 'signing', // leave this out to create a draft
 });
+
+// Once everyone has signed:
+const pdf = await fynk.documents.pdf.download(contract.uuid);
 ```
 
-`Employee` is the `reference` of a party in the template. You can also use its `ref_uuid` or `entity_name`. `fynk.templates.get(uuid)` shows the parties of a template.
+- **The whole API:** all 73 operations, with types for every request and response
+- **Safe by default:** waits when it reaches the rate limit, and never repeats a request that could create a contract twice
+- **Small:** no dependencies, for Node 20 and newer, ESM and CommonJS
 
-> This creates a real contract, and fynk emails everyone who has to sign it. Use your own address while you try things out. Without `initial_stage` the contract stays a draft and nobody is notified. Send it later with `fynk.documents.moveToSigning(document.uuid)`.
+> **For servers only.** Anyone who has your API token can read and change the documents in your account, so never use this package in a browser or a mobile app.
 
-### Get the signing link
+## Quickstart
 
-fynk emails each signatory an invitation. If you want to show the link in your own application instead of relying on the email, create a personal link:
+This creates your first contract as a draft. Only people in your fynk account can see it, and nobody gets an email.
+
+1. [Create a fynk account](https://app.fynk.com/register). The API is included in the 14-day trial.
+2. [Create an API token](https://app.fynk.com/account-settings/integrations/api) with the roles Document Reader, Document Manager, Template Reader and Template Manager.
+3. Run the example. It copies a ready-made NDA into your account and creates a draft from it:
+
+```bash
+npm install @fynk/sdk
+curl -O https://raw.githubusercontent.com/fynk-com/fynk-js/main/examples/quickstart.ts
+FYNK_TOKEN=your-token npx tsx quickstart.ts
+```
+
+### Send it for signature
+
+With `initial_stage: 'signing'`, or later with `moveToSigning()`, it becomes a real contract: fynk emails everyone who has to sign. Each party needs at least one signatory, also yours. Use your own addresses while you try things out.
 
 ```ts
-const signatories = await fynk.documents.signatories.list(document.uuid);
-const signatory = signatories.find(({ email }) => email === 'alex.smith@example.com')!;
-const link = await fynk.documents.users.personalLink.create(document.uuid, signatory.uuid);
-console.log(link.url);
+await fynk.documents.moveToSigning(contract.uuid);
 ```
 
-Treat the link like a password: whoever has it acts as that person. It only works for people who are not users of your fynk account, and only once the document has left the draft stage.
-
-### Download the PDF
+You can also show the signing page in your own application. Give the link only to the person it is for. Before they sign, fynk checks who they are with a one-time code by email.
 
 ```ts
-import { writeFile } from 'node:fs/promises';
-
-const pdf = await fynk.documents.pdf.download(document.uuid);
-await writeFile('contract.pdf', pdf);
+const [signatory] = await fynk.documents.signatories.list(contract.uuid);
+const { url } = await fynk.documents.users.personalLink.create(contract.uuid, signatory.uuid);
 ```
 
-This is the latest version, signed or not. `document.stage` is `done` once everyone has signed.
+`contract.stage` becomes `done` when everyone has signed. To hear about it right away, [use a webhook](./docs/guide.md#webhooks).
 
-## Create a document from a PDF
+## What you can build
 
-```ts
-import { readFile } from 'node:fs/promises';
+- **Customer portal:** a customer fills in a form and signs the contract on the spot. The [NDA demo](./examples/nda-nextjs) does exactly this with Next.js.
+- **CRM and billing:** a deal is won, and the contract is on its way with the right names and prices.
+- **HR:** a new hire in your HR tool becomes an employment contract, without anyone copying data.
+- **AI agents:** your agent prepares the contract from a conversation. A person checks it and presses send.
 
-const document = await fynk.documents.createFromPdfFile({
-  file: await readFile('contract.pdf'),
-  file_name: 'contract.pdf',
-});
+## Use it with your coding agent
+
+The package brings its own [instructions for coding agents](./AGENTS.md). Paste this into Claude Code, Cursor or Codex:
+
+```text
+Add contract signing to this app with the npm package @fynk/sdk.
+Read node_modules/@fynk/sdk/AGENTS.md first.
+Create contracts as drafts, and ask me before you send one to anybody.
 ```
 
-This gets an upload URL, uploads the file and creates the document. Set `initial_stage: 'done'` to store a contract that is already signed.
+Do you want to work with your contracts in a chat instead? Connect Claude, ChatGPT or Copilot to the [fynk MCP server](https://github.com/fynk-com/fynk-mcp-server).
 
-## All methods
+## Plans and limits
 
-Methods follow the [API documentation](https://app.fynk.com/v1/docs) and are listed in [api.md](./api.md). IDs from the URL come first, then the body or the query:
+| Plan             | API                                     | Requests per minute |
+| ---------------- | --------------------------------------- | ------------------- |
+| 14-day trial     | Included                                | 20                  |
+| Business and Pro | Included                                | 200                 |
+| Free             | Not included, tokens stop working (403) |                     |
 
-```ts
-await fynk.documents.get(documentUuid);
-await fynk.documents.update(documentUuid, { name: 'NDA' });
-await fynk.documents.signatories.delete(documentUuid, signatoryUuid);
-```
-
-Fields have the same names as in the API. Methods return the content of `data` from the response. The types are exported too, for example `DocumentDetailResource`.
-
-## Lists
-
-`documents`, `templates`, `tags` and `teams` are loaded page by page. Loop over the list to get all items:
-
-```ts
-for await (const document of fynk.documents.list({ filter: { stages: ['draft', 'review'] } })) {
-  console.log(document.name);
-}
-```
-
-Or `await` it to get one page:
-
-```ts
-const { data, meta } = await fynk.documents.list({ page: 2, per_page: 50 });
-```
-
-If the loop changes the documents it goes through, collect them first. Otherwise items move between pages while you read them, and you miss some.
-
-All other lists are complete arrays.
-
-## Errors
-
-```ts
-import { FynkApiError } from '@fynk/sdk';
-
-try {
-  await fynk.documents.moveToSigning(documentUuid);
-} catch (error) {
-  if (!(error instanceof FynkApiError)) throw error;
-  error.status; // 409
-  error.message; // "These mandatory dynamic fields have no value: Start date."
-  error.errorType; // "mandatory_dynamic_field_without_value"
-  error.validationErrors; // for status 422, e.g. { name: ['The name field is required.'] }
-  error.body; // the whole response
-}
-```
-
-`FynkConnectionError` means that there was no complete answer. Both extend `FynkError`.
-
-### Retries
-
-The SDK repeats a failed request up to two times. Change this with `new Fynk({ maxRetries })`.
-
-- **Rate limit (429):** every request, after the time in `Retry-After`. If that is more than a minute, you get the error.
-- **Server errors and broken connections:** only `GET`, `PUT` and `DELETE`. A `POST` is never repeated, because the first one may have created a document. Check with `fynk.documents.list()` before you send it again.
-
-### Timeouts
-
-Every method takes an `AbortSignal` as part of its last argument:
-
-```ts
-await fynk.documents.get(documentUuid, { signal: AbortSignal.timeout(10_000) });
-```
-
-## Webhooks
-
-`verifyWebhook()` checks that a request comes from fynk and returns its content. The signing secret is in the [webhook settings](https://app.fynk.com/account-settings/webhook-targets).
-
-```ts
-import { FynkWebhookError, verifyWebhook } from '@fynk/sdk';
-
-export async function POST(request: Request) {
-  try {
-    const { events } = verifyWebhook({
-      body: await request.text(), // the raw body, not the parsed JSON
-      headers: request.headers,
-      secret: process.env.FYNK_WEBHOOK_SECRET!,
-    });
-    for (const event of events) {
-      if (event.type === 'document.signed_by_all_parties') {
-        console.log(`${event.data.document.name} is signed`);
-      }
-    }
-    return new Response(null, { status: 204 });
-  } catch (error) {
-    if (!(error instanceof FynkWebhookError)) throw error;
-    return new Response(null, { status: 400 });
-  }
-}
-```
-
-In Express, use `express.raw({ type: 'application/json' })` for this route and pass `request.body`.
-
-fynk repeats a delivery if you don't answer with a 2XX status, so you can get an event twice. `event.uuid` stays the same.
-
-If the signature location of your webhook is "Query parameter", also pass `url: request.url`.
-
-## Options
-
-| Option       | Default                           |                                                                                                          |
-| ------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `token`      | `FYNK_TOKEN`                      | Your API token                                                                                           |
-| `baseUrl`    | `https://app.fynk.com/v1/api`     |                                                                                                          |
-| `apiVersion` | The version this SDK was made for | Sent as [`Fynk-Api-Version`](https://app.fynk.com/v1/docs#/#versioning). The types describe the default. |
-| `fetch`      | The global `fetch`                | For a proxy, logging or tests                                                                            |
-| `maxRetries` | `2`                               |                                                                                                          |
+There is no separate test environment. Drafts are the safe way to try things: they notify nobody. A trial account that sends many emails in a short time is suspended to prevent spam, so never send in a loop.
 
 ## More
 
-- [examples](./examples): scripts you can run
-- [AGENTS.md](./AGENTS.md): a summary for coding agents
-- [CONTRIBUTING.md](./CONTRIBUTING.md): how this repository works
+- [Guide](./docs/guide.md): PDFs, lists, errors, retries, webhooks and options
+- [All methods](./api.md), with links to the [API documentation](https://app.fynk.com/v1/docs)
+- [Changelog](./CHANGELOG.md) and [how this repository works](./CONTRIBUTING.md)
 
-[MIT](./LICENSE)
+Found a bug or missing something in the SDK? [Open an issue](https://github.com/fynk-com/fynk-js/issues). For questions about your account, write to support@fynk.com. Please report security problems [privately](./SECURITY.md).
+
+[MIT](./LICENSE). The fynk name and logo are [not part of the license](./NOTICE).
