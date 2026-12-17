@@ -28,13 +28,17 @@ const fynk = new Fynk({ baseUrl: process.env.FYNK_BASE_URL });
 
 try {
   const template = await fynk.templates.get(templateUuid);
+  const { account } = await fynk.me();
   const otherParty = findOtherParty(template);
+  const ownParty = template.parties.length === 2 && template.parties.find((party) => party !== otherParty);
 
   // Parties and signatories are keyed by the party of the template: by its `ref_uuid`, `reference` or `entity_name`.
   const document = await fynk.documents.createFromTemplate({
     template_uuid: template.uuid,
     name: `${template.name} for Alex Smith`,
     parties: {
+      // Templates from the fynk library may have no name for your own party yet.
+      ...(ownParty && !ownParty.entity_name && { [ownParty.ref_uuid]: { entity_name: account.name } }),
       [otherParty.ref_uuid]: { entity_name: 'Alex Smith', address: '1 Oxford Road, HB1 1PQ' },
     },
     signatories: {

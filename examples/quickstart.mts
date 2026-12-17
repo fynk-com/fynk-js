@@ -16,14 +16,19 @@ const fynk = new Fynk({ baseUrl: process.env.FYNK_BASE_URL });
 
 try {
   const template = (await findTemplate()) ?? (await copyTemplate());
-  // Your own party already has a name, the other one is still empty.
-  const otherParty = template.parties.find((party) => !party.entity_name) ?? template.parties.at(-1);
-  if (!otherParty) throw new Error(`The template "${template.name}" has no parties`);
+  const { account } = await fynk.me();
+  // In some templates from the library, your own party already has the name of your account. In others, both are empty.
+  const ownParty = template.parties.find((party) => party.entity_name) ?? template.parties[0];
+  const otherParty = template.parties.find((party) => party !== ownParty);
+  if (!ownParty || !otherParty) throw new Error(`The template "${template.name}" needs two parties`);
 
   const document = await fynk.documents.createFromTemplate({
     template_uuid: template.uuid,
     name: 'Mutual NDA with Acme Inc.',
-    parties: { [otherParty.ref_uuid]: { entity_name: 'Acme Inc.' } },
+    parties: {
+      ...(!ownParty.entity_name && { [ownParty.ref_uuid]: { entity_name: account.name } }),
+      [otherParty.ref_uuid]: { entity_name: 'Acme Inc.' },
+    },
   });
 
   console.log(`Created the draft "${document.name}". Nobody was notified.`);
