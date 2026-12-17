@@ -1,0 +1,11 @@
+name: Something is missing
+description: An idea for the SDK or the API
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to build?
+      description: Tell us about the goal. We can often suggest a way that already works.
+    validations:
+      required: true

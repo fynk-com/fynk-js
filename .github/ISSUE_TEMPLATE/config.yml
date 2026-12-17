@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question about your account or your plan
+    url: https://help.fynk.com
+    about: The help center has answers and the contact to our support. Issues here are public.
+  - name: A security problem
+    url: https://github.com/fynk-com/fynk-js/security/policy
+    about: Please report it privately.

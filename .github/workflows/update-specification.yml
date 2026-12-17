@@ -1,21 +1,16 @@
 name: Update specification
 
-# Fetches the live API specification and opens a pull request if it changed.
-#
-# Only started by hand for now: the live specification still describes `parties` and `signatories` of
-# create-from-template as arrays, which is wrong and already corrected in `openapi.json`. Once the live one is right,
-# add this below `on:` to run it every morning:
-#
-#   schedule:
-#     - cron: '0 6 * * *'
+# Fetches the live API specification every morning and opens a pull request if it changed.
 #
 # GitHub only lets a workflow open pull requests if "Allow GitHub Actions to create and approve pull requests" is
-# enabled in the Actions settings of the repository. It also does not start other workflows for such a pull request.
-# Close and reopen it to run CI.
+# enabled in the Actions settings of the repository.
 on:
+  schedule:
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -50,8 +45,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch --force-create update-specification
-          git commit --all --message 'Update the API specification'
+          git commit --all --message 'feat: update to the current API specification'
           git push --force origin update-specification
           gh pr view update-specification --json state --jq .state | grep --quiet OPEN ||
-            gh pr create --head update-specification --title 'Update the API specification' --body \
+            gh pr create --head update-specification --title 'feat: update to the current API specification' --body \
               'The live API specification changed. CONTRIBUTING.md explains what to check for a new operation.'
+          # GitHub does not run CI by itself for a pull request that a workflow opened.
+          gh workflow run ci.yml --ref update-specification
