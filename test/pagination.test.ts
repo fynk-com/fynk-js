@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import type { FynkError } from '../src/index.ts';
 import { createFynk, server, useMockServer } from './setup.ts';
 
 useMockServer();
@@ -55,4 +56,22 @@ test('returns one page when awaited, without requesting it twice', async () => {
 test('rejects if the request fails', async () => {
   server.reply('v1.templates.index', () => ({ status: 403, body: { message: 'Forbidden' } }));
   await expect(createFynk().templates.list()).rejects.toThrow('Forbidden');
+});
+
+test('supports `catch` and `finally` like a promise', async () => {
+  server.reply('v1.templates.index', () => ({ status: 403, body: { message: 'Forbidden' } }), pageOf(['a'], 1, 1));
+  let finished = false;
+
+  const message = await createFynk()
+    .templates.list()
+    .catch((error: FynkError) => error.message);
+  const page = await createFynk()
+    .templates.list()
+    .finally(() => {
+      finished = true;
+    });
+
+  expect(message).toBe('Forbidden');
+  expect(page.data).toEqual([{ name: 'a' }]);
+  expect(finished).toBe(true);
 });
