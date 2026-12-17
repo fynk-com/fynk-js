@@ -14,6 +14,9 @@ updates:
       # Hey API 0.99 does not work with TypeScript 7.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # Describes the oldest Node version in `engines`, so that the types reject what it lacks. Raise both together.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
