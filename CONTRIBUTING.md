@@ -23,7 +23,7 @@ TypeScript stays at 5.9, because Hey API 0.99 does not work with version 7.
 
 ## A new operation in the API
 
-1. Start the workflow "Update specification", which opens a pull request. Or replace `openapi.json` and run `npm run generate`.
+1. The workflow "Update specification" looks for changes every morning and opens a pull request. You can also start it by hand, or replace `openapi.json` and run `npm run generate`.
 2. Check the name of the new method in `api.md`. If it does not read well, add it to `NAMES` in `scripts/resources.ts`.
 3. Add a call to `test/operations.test.ts`. The test fails until every operation has one.
 
@@ -33,9 +33,38 @@ The examples use the package as you would install it, so build it first. `FYNK_B
 
 ```bash
 npm run build
-FYNK_TOKEN=... node examples/create-from-template.ts <template-uuid> <email>
+FYNK_TOKEN=... node examples/quickstart.mts
 ```
+
+The demo app in `examples/nda-nextjs` is a project of its own. To run it with your local changes:
+
+```bash
+npm pack
+cd examples/nda-nextjs
+npm install --no-save ../../fynk-sdk-*.tgz
+npm run dev
+```
+
+An example must not send a contract unless the reader asks for it, for example with `--send`.
+
+## Pull requests
+
+We merge with "Squash and merge", so the title of the pull request becomes the commit and the line in the changelog. Start it with:
+
+- `feat:` for something new
+- `fix:` for a correction
+- `docs:` or `chore:` for everything that does not change the package
+- `feat!:` or `fix!:` if people have to change their code
 
 ## Releases
 
-There is no release workflow yet. `"private": true` in `package.json` keeps npm from publishing the package.
+The workflow "Release" keeps a pull request open with the next version. Merging it creates the GitHub release and hands the package to npm. Nobody can install the version until an owner of the `@fynk` organisation approves it with 2FA, on npmjs.com or with `npm stage approve`.
+
+Setup, once:
+
+1. Remove `"private": true` from `package.json`. Until then npm refuses to publish the package.
+2. Publish version 0.1.0 by hand: `npm stage publish --access public`, then approve it.
+3. Create the GitHub release `v0.1.0` from the same commit. The workflow counts the next version from there.
+4. npm: add a trusted publisher for this repository with the workflow `release.yml` and the environment `npm`. Do this shortly before the next release: npm removes it again if nothing was published with it within two days.
+5. GitHub: create the environment `npm`, and allow Actions to create pull requests.
+6. GitHub: set the Actions variable `RELEASES_ENABLED` to `true`.

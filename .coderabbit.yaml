@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  poem: false
+  path_filters:
+    - "!src/generated/**"
+    - "!api.md"
+    - "!openapi.json"
+  path_instructions:
+    - path: "src/**"
+      instructions: |
+        This package sends real contracts. Look closely at anything that could repeat a POST request, send the API token to
+        another host than the base URL, or put the token into an error or a log. The package has no dependencies and has to
+        keep it that way.
+    - path: "examples/**"
+      instructions: |
+        People copy these files. An example must not send a contract or an email unless the reader asked for it.
+    - path: "{README.md,AGENTS.md,docs/**}"
+      instructions: |
+        Check that every method, option and error in the text exists in the code.
+  auto_review:
+    enabled: true

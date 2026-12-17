@@ -179,7 +179,7 @@ export class DocumentsApi {
    *
    * Creates a new [document](https://app.fynk.com/v1/docs#/#documents) from a previously uploaded PDF file.
    *
-   * This endpoint requires a two-step upload process:
+   * This endpoint requires a three-step upload process:
    *
    * 1. Generate upload URL: Call the [Create document PDF upload URL](https://app.fynk.com/v1/docs#/operations/v1.file-uploads.document-pdf.create) endpoint to get a presigned upload URL
    * 2. Upload PDF: Make a POST request to the returned URL with the specified form fields, followed by the PDF file contents in a `file` field
@@ -212,7 +212,8 @@ export class DocumentsApi {
    * > `title`) will be ignored and the signatory information will be populated from the existing user's profile.
    *
    * If `initial_stage` is `signing` and the document cannot be moved to the signing stage, a `409 Conflict` status is
-   * returned and no document is created.
+   * returned and no document is created. The same happens if the template is changed while the request is processed and
+   * no longer has one of the given parties or dynamic fields.
    *
    * @see https://app.fynk.com/v1/docs#/operations/v1.documents.create-from-template
    */

@@ -20,6 +20,9 @@ export interface Page<T> {
   };
 }
 
+// biome-ignore lint/suspicious/noExplicitAny: the same type as in Promise
+type OnRejected<T> = (reason: any) => T | PromiseLike<T>;
+
 /**
  * A list that is loaded page by page. Nothing is requested until you use it:
  *
@@ -37,10 +40,18 @@ export class PagedList<T> implements PromiseLike<Page<T>>, AsyncIterable<T> {
   // biome-ignore lint/suspicious/noThenProperty: this is what makes the list awaitable
   then<Result = Page<T>, Failure = never>(
     onFulfilled?: ((page: Page<T>) => Result | PromiseLike<Result>) | null,
-    onRejected?: ((reason: unknown) => Failure | PromiseLike<Failure>) | null,
+    onRejected?: OnRejected<Failure> | null,
   ): Promise<Result | Failure> {
     this.#firstPage ??= this.#fetchPage();
     return this.#firstPage.then(onFulfilled, onRejected);
+  }
+
+  catch<Failure = never>(onRejected?: OnRejected<Failure> | null): Promise<Page<T> | Failure> {
+    return this.then(undefined, onRejected);
+  }
+
+  finally(onFinally?: (() => void) | null): Promise<Page<T>> {
+    return this.then().finally(onFinally);
   }
 
   async *[Symbol.asyncIterator](): AsyncGenerator<T, void, undefined> {

@@ -21,6 +21,14 @@ test('waits as long as Retry-After says, then repeats any request', async () => 
   expect(server.requests).toHaveLength(2);
 });
 
+test('waits a moment even if Retry-After is 0', async () => {
+  server.reply(CREATE, rateLimited('0'), rateLimited('0'));
+  const start = performance.now();
+  await create();
+  expect(performance.now() - start).toBeGreaterThan(1400);
+  expect(server.requests).toHaveLength(3);
+});
+
 test('does not wait longer than a minute', async () => {
   server.reply(CREATE, rateLimited('61'));
   const error = await create().catch((error) => error);

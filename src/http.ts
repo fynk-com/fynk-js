@@ -126,7 +126,8 @@ function secondsToWait(error: FynkApiError | FynkConnectionError, isRepeatable: 
 
   const retryAfter = error instanceof FynkApiError ? parseRetryAfter(error.headers.get('Retry-After')) : undefined;
   const backoff = 0.5 * 2 ** attempt * (1 + Math.random() / 2);
-  return retryAfter ?? backoff;
+  // At the end of a rate limit window the API says 0, shortly before it accepts requests again.
+  return Math.max(retryAfter ?? 0, backoff);
 }
 
 /** The header is a number of seconds or, from some proxies, a date. */

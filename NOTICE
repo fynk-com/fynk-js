@@ -1,0 +1,8 @@
+The MIT license in LICENSE covers the code in this repository.
+
+The fynk service that this code talks to, including the API at
+https://app.fynk.com/v1/api, is proprietary software operated by fynk GmbH and is
+not licensed here.
+
+The fynk name and logo, including the files in assets/, are brand assets of
+fynk GmbH and are not covered by the license.
