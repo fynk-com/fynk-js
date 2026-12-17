@@ -1,5 +1,6 @@
 import 'server-only';
 import { Fynk, FynkApiError } from '@fynk/sdk';
+import type { NdaSession } from './session';
 
 /** https://fynk.com/en/templates/mutual-nda/ */
 const MUTUAL_NDA_UUID = '807870f0-0b0a-47c1-8a8b-7babb9818275';
@@ -21,48 +22,66 @@ function fynk(): Fynk {
   return client;
 }
 
-/** Creates the contract and sends it to both sides. Returns the UUID of the document. */
-export async function createNda(visitor: Visitor): Promise<string> {
-  const { uuid, us, them, fieldValues } = await getTemplate();
+/** Creates the contract and sends it to both sides. */
+export async function createNda(visitor: Visitor): Promise<NdaSession> {
+  const { uuid, us, them, accountName, fieldValues } = await getTemplate();
 
   const document = await fynk().documents.createFromTemplate({
     template_uuid: uuid,
     name: `NDA with ${visitor.company}`,
     dynamic_field_values: fieldValues(),
-    parties: { [them]: { entity_name: visitor.company } },
+    parties: { [us]: { entity_name: accountName }, [them]: { entity_name: visitor.company } },
     signatories: {
       [us]: [{ email: signerEmail() }],
       [them]: [{ email: visitor.email, first_name: visitor.firstName, last_name: visitor.lastName }],
     },
     initial_stage: 'signing',
   });
-  return document.uuid;
+
+  const visitorParty = document.parties.find(({ ref_uuid }) => ref_uuid === them);
+  const signatory = document.signatories?.find(
+    ({ party_uuid, email }) => party_uuid === visitorParty?.uuid && email?.toLowerCase() === visitor.email,
+  );
+  // The contract is already on its way, so this is no reason to fail: the visitor can sign from the email.
+  if (!signatory) console.warn('Found no signatory for the visitor. Does the token have the role Document Reader?');
+  return { documentUuid: document.uuid, visitorUuid: signatory?.uuid ?? 'unknown' };
 }
 
-/** Returns undefined for a document that this app did not create. */
-export async function getNda(uuid: string) {
-  const document = await fynk().documents.get(uuid);
-  return document.template_uuid === (await getTemplate()).uuid ? document : undefined;
-}
-
-/** Whoever has this link can sign as the visitor, so only ever give it to the visitor. */
-export async function getSigningLink(documentUuid: string): Promise<string> {
-  const signatories = await fynk().documents.signatories.list(documentUuid);
-  const visitor = signatories.find(({ email }) => email !== signerEmail());
-  if (!visitor) throw new Error('The visitor is not a signatory of this document');
-
-  const { personalLink } = fynk().documents.users;
+/** Returns undefined if the contract was deleted. */
+export async function getNda({ documentUuid, visitorUuid }: NdaSession) {
   try {
-    // Each person has at most one active link.
-    return (await personalLink.get(documentUuid, visitor.uuid)).url;
+    const { name, stage, signatories = [] } = await fynk().documents.get(documentUuid);
+    const visitor = signatories.find(({ uuid }) => uuid === visitorUuid);
+    return {
+      name,
+      isSigned: stage === 'done',
+      // There are no links for users of your own fynk account. They sign from the email.
+      hasSigningLink: stage === 'signing' && visitor?.has_account_user === false,
+    };
   } catch (error) {
-    if (!(error instanceof FynkApiError && error.status === 404)) throw error;
-    return (await personalLink.create(documentUuid, visitor.uuid)).url;
+    if (isNotFound(error)) return undefined;
+    throw error;
   }
 }
 
-export function downloadNda(uuid: string): Promise<Uint8Array> {
-  return fynk().documents.pdf.download(uuid);
+/** Whoever has this link can read the contract as the visitor, so only ever give it to the visitor. */
+export async function getSigningLink({ documentUuid, visitorUuid }: NdaSession): Promise<string> {
+  const { personalLink } = fynk().documents.users;
+  try {
+    // Each person has at most one active link.
+    return (await personalLink.get(documentUuid, visitorUuid)).url;
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+    return (await personalLink.create(documentUuid, visitorUuid)).url;
+  }
+}
+
+function isNotFound(error: unknown): boolean {
+  return error instanceof FynkApiError && error.status === 404;
+}
+
+export function downloadNda({ documentUuid }: NdaSession): Promise<Uint8Array> {
+  return fynk().documents.pdf.download(documentUuid);
 }
 
 function signerEmail(): string {
@@ -91,15 +110,16 @@ async function prepareTemplate() {
     }));
 
   const [{ parties, dynamic_fields = [] }, { account }] = await Promise.all([fynk().templates.get(uuid), fynk().me()]);
-  // One party is already filled in with the name of your account.
-  const us = parties.find(({ entity_name }) => entity_name === account.name) ?? parties[0];
-  const them = parties.find((party) => party !== us);
+  // Your own party already has a name, the other one is still empty.
+  const them = parties.find(({ entity_name }) => !entity_name) ?? parties.at(-1);
+  const us = parties.find((party) => party !== them);
   if (!us || !them) throw new Error(`The template "${TEMPLATE_NAME}" needs two parties`);
 
   return {
     uuid,
     us: us.ref_uuid,
     them: them.ref_uuid,
+    accountName: account.name,
     fieldValues: () => {
       const values: Record<string, string> = {
         'Effective Date': new Date().toISOString().slice(0, 10),

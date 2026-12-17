@@ -1,11 +1,10 @@
 'use server';
 
 import { FynkApiError } from '@fynk/sdk';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { isAllowed } from '@/lib/limit';
 import { createNda, type Visitor } from '@/lib/nda';
-import { NDA_COOKIE } from '@/lib/session';
+import { saveSession } from '@/lib/session';
 
 export interface FormState {
   error?: string;
@@ -27,13 +26,7 @@ export async function submitForm(_previous: FormState, form: FormData): Promise<
   if (!isAllowed()) return { visitor, error: 'Too many requests. Please try again in a minute.' };
 
   try {
-    const documentUuid = await createNda(visitor);
-    // The UUID stays in a cookie and out of the address bar: whoever has it could open the signing link here.
-    (await cookies()).set(NDA_COOKIE, documentUuid, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-    });
+    await saveSession(await createNda(visitor));
   } catch (error) {
     console.error(error);
     const isInvalid = error instanceof FynkApiError && error.status === 422;

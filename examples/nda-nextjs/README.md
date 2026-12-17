@@ -14,7 +14,7 @@ npm run dev
 
 Open http://localhost:3000. The first contract copies the [Mutual NDA](https://fynk.com/en/templates/mutual-nda/) into your account, where you can change its text.
 
-> This sends real contracts. fynk emails the address in the form and the one in `FYNK_SIGNER_EMAIL`, so use two addresses of your own.
+> This sends real contracts. fynk emails the address in the form and the one in `FYNK_SIGNER_EMAIL`, so use two addresses of your own. For the form, take one that is not a user of your fynk account, for example `you+visitor@your-company.com`: only such people get a signing link, users of your account sign from the email.
 
 ## How it works
 
@@ -29,6 +29,6 @@ Open http://localhost:3000. The first contract copies the [Mutual NDA](https://f
 ## Before you put it online
 
 - Replace [`lib/limit.ts`](./lib/limit.ts) with a real rate limit and add a captcha. Otherwise anybody can make your account send emails.
-- The contract belongs to the browser that created it, through a cookie. If visitors should find it again later, add a login.
+- The contract belongs to the browser that created it, through a signed cookie. If visitors should find it again later, add a login.
 - With more than a few visitors, use a [webhook](../../docs/guide.md#webhooks) instead of asking fynk for the stage.
 - Have a lawyer check the text of the NDA.
