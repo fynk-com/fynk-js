@@ -329,6 +329,7 @@ export type CreateDocumentFromTemplateRequest = {
     /**
      * Signatories to add to the document on creation, keyed by their party's `ref_uuid`, `reference`, or `entity_name` from the template.
      * Signatories provided here are added to the new document in addition to any signatories defined in the source template.
+     * An email can only be used for signatories of one party.
      * If an email corresponds to an existing user in the current fynk account, the signatory will be linked to that user and `first_name`, `last_name`, `mobile_phone` and `title` will be populated from the user's profile.
      */
     signatories?: {
