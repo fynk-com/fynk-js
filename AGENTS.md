@@ -12,7 +12,7 @@ How to use this package in an application. To change the package itself, read `C
 ## Rules
 
 - Only use it on a server. `FYNK_TOKEN` is a secret: no client components, no `NEXT_PUBLIC_` variables, no logs.
-- Every call changes the real account of the token. There is no test environment.
+- Every call changes the real account of the token.
 - Create drafts while you build and test: without `initial_stage`, nobody is notified. `initial_stage: 'signing'` and `moveToSigning()` email everyone who has to sign. Ask the user before you run such a call, and which addresses to use. Never invent an address.
 - Never send in a loop or in an automated test. fynk suspends trial accounts that send many emails in a short time. Use a fake `fetch` in tests: `new Fynk({ token: 'test', fetch })`.
 - You can prepare and send a contract, but only a person can sign it.
