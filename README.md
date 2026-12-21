@@ -101,7 +101,7 @@ Do you want to work with your contracts in a chat instead? Connect Claude, ChatG
 | Business and Pro | Included                                | 200                 |
 | Free             | Not included, tokens stop working (403) |                     |
 
-There is no separate test environment. Drafts are the safe way to try things: they notify nobody. A trial account that sends many emails in a short time is suspended to prevent spam, so never send in a loop.
+Every call works on your real account, so drafts are the safe way to try things: they notify nobody. A trial account that sends many emails in a short time is suspended to prevent spam, so never send in a loop.
 
 ## More
 
