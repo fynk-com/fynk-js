@@ -1,5 +1,5 @@
 {
-    "openapi": "3.1.0",
+    "openapi": "3.1.2",
     "info": {
         "title": "fynk API Reference",
         "version": "2026-08-25",
@@ -73,6 +73,9 @@
                             }
                         }
                     },
+                    "429": {
+                        "$ref": "#/components/responses/ThrottleRequestsException"
+                    },
                     "409": {
                         "$ref": "#/components/responses/ChangeNotAllowedException"
                     },
@@ -84,9 +87,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/ThrottleRequestsException"
                     }
                 }
             }
@@ -128,6 +128,9 @@
                             }
                         }
                     },
+                    "429": {
+                        "$ref": "#/components/responses/ThrottleRequestsException"
+                    },
                     "409": {
                         "$ref": "#/components/responses/ChangeNotAllowedException"
                     },
@@ -139,9 +142,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/ThrottleRequestsException"
                     }
                 }
             }
@@ -502,7 +502,8 @@
                                 "name",
                                 "created_at",
                                 "updated_at",
-                                "archived_at"
+                                "archived_at",
+                                null
                             ]
                         }
                     },
@@ -517,7 +518,8 @@
                             ],
                             "enum": [
                                 "asc",
-                                "desc"
+                                "desc",
+                                null
                             ]
                         }
                     },
@@ -1378,7 +1380,8 @@
                             ],
                             "enum": [
                                 "created_at",
-                                "updated_at"
+                                "updated_at",
+                                null
                             ]
                         }
                     },
@@ -1393,7 +1396,8 @@
                             ],
                             "enum": [
                                 "asc",
-                                "desc"
+                                "desc",
+                                null
                             ]
                         }
                     }
@@ -1731,24 +1735,15 @@
                                         "properties": {
                                             "value": {
                                                 "description": "The new value for the field",
-                                                "example": "EUR;95000;yearly",
-                                                "anyOf": [
-                                                    {
-                                                        "type": "null"
-                                                    },
-                                                    {
-                                                        "type": "array",
-                                                        "items": {}
-                                                    },
-                                                    {
-                                                        "type": "boolean"
-                                                    },
-                                                    {
-                                                        "type": "number"
-                                                    },
-                                                    {
-                                                        "type": "string"
-                                                    }
+                                                "examples": [
+                                                    "EUR;95000;yearly"
+                                                ],
+                                                "type": [
+                                                    "null",
+                                                    "array",
+                                                    "boolean",
+                                                    "number",
+                                                    "string"
                                                 ]
                                             }
                                         }
@@ -2364,28 +2359,21 @@
                                             "metadata_uuid": {
                                                 "type": "string",
                                                 "description": "UUID of the metadata to add a value for",
-                                                "example": "7dae3dad-e56d-45e9-86e5-b69dc30597dc"
+                                                "examples": [
+                                                    "7dae3dad-e56d-45e9-86e5-b69dc30597dc"
+                                                ]
                                             },
                                             "value": {
                                                 "description": "The new value for the field",
-                                                "example": "EUR;95000;yearly",
-                                                "anyOf": [
-                                                    {
-                                                        "type": "null"
-                                                    },
-                                                    {
-                                                        "type": "array",
-                                                        "items": {}
-                                                    },
-                                                    {
-                                                        "type": "boolean"
-                                                    },
-                                                    {
-                                                        "type": "number"
-                                                    },
-                                                    {
-                                                        "type": "string"
-                                                    }
+                                                "examples": [
+                                                    "EUR;95000;yearly"
+                                                ],
+                                                "type": [
+                                                    "null",
+                                                    "array",
+                                                    "boolean",
+                                                    "number",
+                                                    "string"
                                                 ]
                                             }
                                         },
@@ -2542,24 +2530,15 @@
                                         "properties": {
                                             "value": {
                                                 "description": "The new value for the field",
-                                                "example": "EUR;95000;yearly",
-                                                "anyOf": [
-                                                    {
-                                                        "type": "null"
-                                                    },
-                                                    {
-                                                        "type": "array",
-                                                        "items": {}
-                                                    },
-                                                    {
-                                                        "type": "boolean"
-                                                    },
-                                                    {
-                                                        "type": "number"
-                                                    },
-                                                    {
-                                                        "type": "string"
-                                                    }
+                                                "examples": [
+                                                    "EUR;95000;yearly"
+                                                ],
+                                                "type": [
+                                                    "null",
+                                                    "array",
+                                                    "boolean",
+                                                    "number",
+                                                    "string"
                                                 ]
                                             }
                                         }
@@ -4209,6 +4188,9 @@
                             }
                         }
                     },
+                    "429": {
+                        "$ref": "#/components/responses/ThrottleRequestsException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -4217,9 +4199,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/ThrottleRequestsException"
                     }
                 }
             }
@@ -4251,14 +4230,14 @@
                             }
                         }
                     },
+                    "429": {
+                        "$ref": "#/components/responses/ThrottleRequestsException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/ThrottleRequestsException"
                     }
                 }
             }
@@ -4621,7 +4600,8 @@
                                 "null"
                             ],
                             "enum": [
-                                "name"
+                                "name",
+                                null
                             ]
                         }
                     },
@@ -4636,7 +4616,8 @@
                             ],
                             "enum": [
                                 "asc",
-                                "desc"
+                                "desc",
+                                null
                             ]
                         }
                     },
@@ -4990,7 +4971,8 @@
                             ],
                             "enum": [
                                 "name",
-                                "created_at"
+                                "created_at",
+                                null
                             ]
                         }
                     },
@@ -5005,7 +4987,8 @@
                             ],
                             "enum": [
                                 "asc",
-                                "desc"
+                                "desc",
+                                null
                             ]
                         }
                     },
@@ -5458,28 +5441,19 @@
                     "values": {
                         "type": "object",
                         "description": "New values for up to 20 of the document's dynamic fields.\nEach key must identify a dynamic field on the document - by either its `ref_uuid`, `uuid` or `name`.\nValues expect the same format as the [Update dynamic field](/operations/v1.documents.dynamic-fields.update) endpoint.",
-                        "example": {
-                            "a1b2c3d4-e5f6-7890-abcd-ef1234567890": "EUR;95000;yearly",
-                            "My Text Field": "Vienna"
-                        },
+                        "examples": [
+                            {
+                                "a1b2c3d4-e5f6-7890-abcd-ef1234567890": "EUR;95000;yearly",
+                                "My Text Field": "Vienna"
+                            }
+                        ],
                         "additionalProperties": {
-                            "anyOf": [
-                                {
-                                    "type": "null"
-                                },
-                                {
-                                    "type": "array",
-                                    "items": {}
-                                },
-                                {
-                                    "type": "boolean"
-                                },
-                                {
-                                    "type": "number"
-                                },
-                                {
-                                    "type": "string"
-                                }
+                            "type": [
+                                "null",
+                                "array",
+                                "boolean",
+                                "number",
+                                "string"
                             ]
                         }
                     }
@@ -5501,33 +5475,28 @@
                                 "identifier": {
                                     "type": "string",
                                     "description": "A metadata's `uuid` or `name`.",
-                                    "example": "purchase_price"
+                                    "examples": [
+                                        "purchase_price"
+                                    ]
                                 },
                                 "operation": {
                                     "description": "`set` to create or update the value, `unset` to remove it.\n\n| |\n|---|\n| `set` <br/> Create or update the metadata value |\n| `unset` <br/> Remove the metadata value (or, for always-exists metadata, detach it) |",
-                                    "example": "set",
+                                    "examples": [
+                                        "set"
+                                    ],
                                     "$ref": "#/components/schemas/MetadataValueChangeOperation"
                                 },
                                 "value": {
                                     "description": "The new value, for a `set` operation. Follows the same format as the Add/Update metadata value endpoints.",
-                                    "example": "EUR;1000.10",
-                                    "anyOf": [
-                                        {
-                                            "type": "null"
-                                        },
-                                        {
-                                            "type": "array",
-                                            "items": {}
-                                        },
-                                        {
-                                            "type": "boolean"
-                                        },
-                                        {
-                                            "type": "number"
-                                        },
-                                        {
-                                            "type": "string"
-                                        }
+                                    "examples": [
+                                        "EUR;1000.10"
+                                    ],
+                                    "type": [
+                                        "null",
+                                        "array",
+                                        "boolean",
+                                        "number",
+                                        "string"
                                     ]
                                 }
                             },
@@ -5554,7 +5523,9 @@
                             "null"
                         ],
                         "description": "Optional name for the cloned template. If omitted, the name of the global template will be used",
-                        "example": "Employment Contract",
+                        "examples": [
+                            "Employment Contract"
+                        ],
                         "maxLength": 255
                     },
                     "team_uuids": {
@@ -5573,7 +5544,9 @@
                             "null"
                         ],
                         "description": "Whether to publish the cloned template immediately. Defaults to true",
-                        "example": true
+                        "examples": [
+                            true
+                        ]
                     },
                     "terms_confirmed": {
                         "type": "boolean",
@@ -5653,16 +5626,12 @@
                         ]
                     },
                     "author_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "examples": [
                             "Emily Miller"
-                        ],
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
                         ]
                     },
                     "created_at": {
@@ -5751,7 +5720,9 @@
                             "image/webp",
                             "image/gif"
                         ],
-                        "example": "application/pdf"
+                        "examples": [
+                            "application/pdf"
+                        ]
                     }
                 },
                 "required": [
@@ -5765,7 +5736,9 @@
                     "content_type": {
                         "type": "string",
                         "description": "The MIME type string of the file being uploaded.",
-                        "example": "application/pdf",
+                        "examples": [
+                            "application/pdf"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -5781,12 +5754,16 @@
                         "type": "string",
                         "format": "uuid",
                         "description": "The UUID received in the [Create document PDF upload URL](/operations/v1.file-uploads.document-pdf.create) response",
-                        "example": "ab2665c1-9a7c-4230-a431-21682eb302aa"
+                        "examples": [
+                            "ab2665c1-9a7c-4230-a431-21682eb302aa"
+                        ]
                     },
                     "file_name": {
                         "type": "string",
                         "description": "The name of the PDF file",
-                        "example": "NDA_BigCorp.pdf",
+                        "examples": [
+                            "NDA_BigCorp.pdf"
+                        ],
                         "maxLength": 255
                     },
                     "initial_stage": {
@@ -5796,7 +5773,9 @@
                             "draft",
                             "done"
                         ],
-                        "example": "draft"
+                        "examples": [
+                            "draft"
+                        ]
                     },
                     "name": {
                         "type": [
@@ -5804,7 +5783,9 @@
                             "null"
                         ],
                         "description": "The new document's name. If omitted, null or empty, the `file_name` will be used as the new document's name",
-                        "example": "Kundenvertrag Muster GmbH",
+                        "examples": [
+                            "Kundenvertrag Muster GmbH"
+                        ],
                         "maxLength": 255
                     },
                     "template_uuid": {
@@ -5814,7 +5795,9 @@
                         ],
                         "format": "uuid",
                         "description": "Copy document settings from the [template](/#templates) with this UUID. Checkpoints, document type, metadata, parties, tags, teams, etc. will all be copied.",
-                        "example": "4df1e60a-0114-4dce-89e7-8c5ad397fcf2"
+                        "examples": [
+                            "4df1e60a-0114-4dce-89e7-8c5ad397fcf2"
+                        ]
                     },
                     "account_party_uuid": {
                         "type": [
@@ -5824,10 +5807,6 @@
                         "format": "uuid",
                         "description": "UUID of the party from Settings > My Parties involved in the document"
                     },
-                    "ai_analysis_auto_apply": {
-                        "type": "boolean",
-                        "description": "If true, AI analysis results will be automatically applied to the document. If false (the default), AI analysis results must be manually applied"
-                    },
                     "owner_emails": {
                         "type": "array",
                         "description": "Email addresses of the user(s) from your account who should be given ownership of the new document",
@@ -5835,7 +5814,8 @@
                             "type": "string",
                             "format": "email",
                             "maxLength": 255
-                        }
+                        },
+                        "uniqueItems": true
                     },
                     "team_uuids": {
                         "type": "array",
@@ -5843,7 +5823,8 @@
                         "items": {
                             "type": "string",
                             "format": "uuid"
-                        }
+                        },
+                        "uniqueItems": true
                     },
                     "tag_uuids": {
                         "type": "array",
@@ -5851,7 +5832,12 @@
                         "items": {
                             "type": "string",
                             "format": "uuid"
-                        }
+                        },
+                        "uniqueItems": true
+                    },
+                    "ai_analysis_auto_apply": {
+                        "type": "boolean",
+                        "description": "If true, AI analysis results will be automatically applied to the document. If false (the default), AI analysis results must be manually applied"
                     }
                 },
                 "required": [
@@ -5870,7 +5856,9 @@
                             "null"
                         ],
                         "description": "The new document's name. If omitted, the name of the template will be used as the new document's name",
-                        "example": "Kundenvertrag Muster GmbH",
+                        "examples": [
+                            "Kundenvertrag Muster GmbH"
+                        ],
                         "maxLength": 255
                     },
                     "template_uuid": {
@@ -5878,32 +5866,145 @@
                         "format": "uuid",
                         "description": "UUID of the template to use as a basis for the new document"
                     },
+                    "owner_emails": {
+                        "type": "array",
+                        "description": "Email addresses of the user(s) from your account who should be given ownership of the new document",
+                        "items": {
+                            "type": "string",
+                            "format": "email",
+                            "maxLength": 255
+                        },
+                        "uniqueItems": true
+                    },
                     "dynamic_field_values": {
                         "type": "object",
                         "description": "Initial values for the document's dynamic fields.\nEach key must identify a dynamic field on the template by either its `ref_uuid` or its `name`.\nValues accept the same format as the [Update dynamic field](/operations/v1.documents.dynamic-fields.update) endpoint.",
-                        "example": {
-                            "a1b2c3d4-e5f6-7890-abcd-ef1234567890": "EUR;95000;yearly",
-                            "My Text Field": "Vienna"
-                        },
+                        "examples": [
+                            {
+                                "a1b2c3d4-e5f6-7890-abcd-ef1234567890": "EUR;95000;yearly",
+                                "My Text Field": "Vienna"
+                            }
+                        ],
                         "additionalProperties": {
-                            "anyOf": [
-                                {
-                                    "type": "null"
-                                },
-                                {
-                                    "type": "array",
-                                    "items": {}
-                                },
-                                {
-                                    "type": "boolean"
-                                },
-                                {
-                                    "type": "number"
-                                },
-                                {
-                                    "type": "string"
-                                }
+                            "type": [
+                                "null",
+                                "array",
+                                "boolean",
+                                "number",
+                                "string"
                             ]
+                        }
+                    },
+                    "parties": {
+                        "type": "object",
+                        "description": "Party data to update on document creation, keyed by the party's `ref_uuid`, `reference`, or `entity_name` from the template.",
+                        "examples": [
+                            {
+                                "3b326b6a-65d4-4e1f-9529-f0884e257d79": {
+                                    "entity_name": "Muster GmbH",
+                                    "address": "Musterstraße 1, 12345 Berlin"
+                                }
+                            }
+                        ],
+                        "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                                "entity_name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "examples": [
+                                        "Muster GmbH"
+                                    ],
+                                    "maxLength": 255
+                                },
+                                "address": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "examples": [
+                                        "Musterstraße 1, 12345 Berlin"
+                                    ],
+                                    "maxLength": 255
+                                }
+                            }
+                        }
+                    },
+                    "signatories": {
+                        "type": "object",
+                        "description": "Signatories to add to the document on creation, keyed by their party's `ref_uuid`, `reference`, or `entity_name` from the template.\nSignatories provided here are added to the new document in addition to any signatories defined in the source template.\nAn email can only be used for signatories of one party.\nIf an email corresponds to an existing user in the current fynk account, the signatory will be linked to that user and `first_name`, `last_name`, `mobile_phone` and `title` will be populated from the user's profile.",
+                        "examples": [
+                            {
+                                "c397e454-fdde-457a-9dce-d1036cc15aed": [
+                                    {
+                                        "email": "john@example.com",
+                                        "first_name": "John",
+                                        "last_name": "Doe"
+                                    }
+                                ]
+                            }
+                        ],
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "examples": [
+                                            "john@example.com"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "first_name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "examples": [
+                                            "John"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "last_name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "examples": [
+                                            "Doe"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "mobile_phone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Mobile phone number in E.164 format",
+                                        "examples": [
+                                            "+447951123456"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "examples": [
+                                            "Sales Manager"
+                                        ],
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "email"
+                                ]
+                            }
                         }
                     },
                     "initial_stage": {
@@ -5914,112 +6015,12 @@
                         "description": "If set, the document will be moved to this stage after creation.\nThe default is `draft`.\nDepending on the template, moving to `signing` may require that the `dynamic_field_values`, `parties` and/or `signatories` fields are also provided.",
                         "enum": [
                             "draft",
-                            "signing"
+                            "signing",
+                            null
                         ],
-                        "example": "signing"
-                    },
-                    "owner_emails": {
-                        "type": "array",
-                        "description": "Email addresses of the user(s) from your account who should be given ownership of the new document",
-                        "items": {
-                            "type": "string",
-                            "format": "email",
-                            "maxLength": 255
-                        }
-                    },
-                    "parties": {
-                        "type": "object",
-                        "description": "Party data to update on document creation, keyed by the party's `ref_uuid`, `reference`, or `entity_name` from the template.",
-                        "example": {
-                            "3b326b6a-65d4-4e1f-9529-f0884e257d79": {
-                                "entity_name": "Muster GmbH",
-                                "address": "Musterstraße 1, 12345 Berlin"
-                            }
-                        },
-                        "additionalProperties": {
-                            "type": "object",
-                            "properties": {
-                                "entity_name": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ],
-                                    "example": "Muster GmbH",
-                                    "maxLength": 255
-                                },
-                                "address": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ],
-                                    "example": "Musterstraße 1, 12345 Berlin",
-                                    "maxLength": 255
-                                }
-                            }
-                        }
-                    },
-                    "signatories": {
-                        "type": "object",
-                        "description": "Signatories to add to the document on creation, keyed by their party's `ref_uuid`, `reference`, or `entity_name` from the template.\nSignatories provided here are added to the new document in addition to any signatories defined in the source template.\nAn email can only be used for signatories of one party.\nIf an email corresponds to an existing user in the current fynk account, the signatory will be linked to that user and `first_name`, `last_name`, `mobile_phone` and `title` will be populated from the user's profile.",
-                        "example": {
-                            "c397e454-fdde-457a-9dce-d1036cc15aed": [
-                                {
-                                    "email": "john@example.com",
-                                    "first_name": "John",
-                                    "last_name": "Doe"
-                                }
-                            ]
-                        },
-                        "additionalProperties": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "email": {
-                                        "type": "string",
-                                        "format": "email",
-                                        "example": "john@example.com",
-                                        "maxLength": 255
-                                    },
-                                    "first_name": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "example": "John",
-                                        "maxLength": 255
-                                    },
-                                    "last_name": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "example": "Doe",
-                                        "maxLength": 255
-                                    },
-                                    "mobile_phone": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "description": "Mobile phone number in E.164 format",
-                                        "example": "+447951123456",
-                                        "maxLength": 255
-                                    },
-                                    "title": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "example": "Sales Manager",
-                                        "maxLength": 255
-                                    }
-                                },
-                                "required": [
-                                    "email"
-                                ]
-                            }
-                        }
+                        "examples": [
+                            "signing"
+                        ]
                     }
                 },
                 "required": [
@@ -6871,20 +6872,11 @@
                         "examples": [
                             "EUR;95000;yearly"
                         ],
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "type": "boolean"
-                            },
-                            {
-                                "type": "array",
-                                "items": {}
-                            }
+                        "type": [
+                            "string",
+                            "null",
+                            "boolean",
+                            "array"
                         ]
                     },
                     "order": {
@@ -7282,20 +7274,11 @@
                         "examples": [
                             "EUR;95000;yearly"
                         ],
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "type": "boolean"
-                            },
-                            {
-                                "type": "array",
-                                "items": {}
-                            }
+                        "type": [
+                            "string",
+                            "null",
+                            "boolean",
+                            "array"
                         ]
                     },
                     "value_currency_monthly": {
@@ -7324,20 +7307,11 @@
                         "examples": [
                             "EUR;95000;yearly"
                         ],
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "type": "boolean"
-                            },
-                            {
-                                "type": "array",
-                                "items": {}
-                            }
+                        "type": [
+                            "string",
+                            "null",
+                            "boolean",
+                            "array"
                         ]
                     },
                     "is_attached": {
@@ -7445,6 +7419,10 @@
                     "enum"
                 ],
                 "title": "MultiFieldType"
+            },
+            "PhoneNumber": {
+                "type": "string",
+                "title": "PhoneNumber"
             },
             "ProposalStatus": {
                 "type": "string",
@@ -7736,6 +7714,7 @@
                     "method": {
                         "type": "string",
                         "description": "The HTTP method to use when uploading. Always POST.",
+                        "const": "POST",
                         "examples": [
                             "POST"
                         ]
@@ -7804,12 +7783,16 @@
                         "type": "string",
                         "format": "uuid",
                         "description": "The UUID received in the [Create document attachment upload URL](/operations/v1.file-uploads.document-attachment.create) response",
-                        "example": "d16017e0-f60d-45b6-98cf-b1f41d0747fa"
+                        "examples": [
+                            "d16017e0-f60d-45b6-98cf-b1f41d0747fa"
+                        ]
                     },
                     "file_name": {
                         "type": "string",
                         "description": "The name of the attachment",
-                        "example": "Appendix_A.pdf",
+                        "examples": [
+                            "Appendix_A.pdf"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -7826,11 +7809,15 @@
                         "type": "string",
                         "format": "uuid",
                         "description": "UUID of the document to link to",
-                        "example": "848b471e-2f1d-47c3-8c25-ad3f292097aa"
+                        "examples": [
+                            "848b471e-2f1d-47c3-8c25-ad3f292097aa"
+                        ]
                     },
                     "relationship_type": {
                         "description": "The type of relationship between the documents",
-                        "example": "parent_of",
+                        "examples": [
+                            "parent_of"
+                        ],
                         "$ref": "#/components/schemas/BidirectionalDocumentRelationshipType"
                     }
                 },
@@ -7847,7 +7834,9 @@
                         "type": "string",
                         "format": "email",
                         "description": "The user's email address",
-                        "example": "miller@example.com",
+                        "examples": [
+                            "miller@example.com"
+                        ],
                         "maxLength": 255
                     },
                     "role": {
@@ -7866,7 +7855,9 @@
                         ],
                         "format": "uuid",
                         "description": "UUID of the [party](/#parties) the user belongs to",
-                        "example": "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        "examples": [
+                            "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        ]
                     },
                     "first_name": {
                         "type": [
@@ -7874,7 +7865,9 @@
                             "null"
                         ],
                         "description": "Ignored when the email corresponds to an existing user in the current fynk account",
-                        "example": "Emily",
+                        "examples": [
+                            "Emily"
+                        ],
                         "maxLength": 255
                     },
                     "last_name": {
@@ -7883,7 +7876,9 @@
                             "null"
                         ],
                         "description": "Ignored when the email corresponds to an existing user in the current fynk account",
-                        "example": "Miller",
+                        "examples": [
+                            "Miller"
+                        ],
                         "maxLength": 255
                     },
                     "title": {
@@ -7892,7 +7887,9 @@
                             "null"
                         ],
                         "description": "Ignored when the email corresponds to an existing user in the current fynk account",
-                        "example": "Sales Manager",
+                        "examples": [
+                            "Sales Manager"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -7923,54 +7920,26 @@
                             "textarea",
                             "timestamp"
                         ],
-                        "example": "text"
+                        "examples": [
+                            "text"
+                        ]
                     },
                     "display_name": {
                         "type": "string",
                         "description": "The display name shown in the UI.",
-                        "example": "Discount Rate",
+                        "examples": [
+                            "Discount Rate"
+                        ],
                         "maxLength": 255
                     },
                     "name": {
                         "type": "string",
                         "description": "The programmatic name. Cannot be changed after creation. Must be lowercase alphanumeric with underscores only. Must be unique within the account and must not conflict with system metadata names.",
                         "pattern": "^[a-z0-9_]+$",
-                        "example": "discount_rate",
+                        "examples": [
+                            "discount_rate"
+                        ],
                         "maxLength": 255
-                    },
-                    "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "A description of the metadata field.",
-                        "example": "The discount rate applied to the company valuation in a follow-on financing round.",
-                        "maxLength": 1024
-                    },
-                    "prompt": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "An AI prompt used for metadata extraction.",
-                        "example": "Extract the discount rate percentage from the document.",
-                        "maxLength": 1024
-                    },
-                    "keywords": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Keywords to help with metadata identification.",
-                        "example": "discount, rate, valuation",
-                        "maxLength": 1024
-                    },
-                    "is_contract_value": {
-                        "type": [
-                            "boolean",
-                            "null"
-                        ],
-                        "description": "Whether this is a contract value field. Can only be `true` when `value_type` is `currency` or `currency_duration`."
                     },
                     "select_values": {
                         "type": [
@@ -7981,6 +7950,46 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "A description of the metadata field.",
+                        "examples": [
+                            "The discount rate applied to the company valuation in a follow-on financing round."
+                        ],
+                        "maxLength": 1024
+                    },
+                    "prompt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "An AI prompt used for metadata extraction.",
+                        "examples": [
+                            "Extract the discount rate percentage from the document."
+                        ],
+                        "maxLength": 1024
+                    },
+                    "keywords": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Keywords to help with metadata identification.",
+                        "examples": [
+                            "discount, rate, valuation"
+                        ],
+                        "maxLength": 1024
+                    },
+                    "is_contract_value": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Whether this is a contract value field. Can only be `true` when `value_type` is `currency` or `currency_duration`."
                     },
                     "relevant_document_type_uuids": {
                         "type": [
@@ -8011,7 +8020,9 @@
                     "reference": {
                         "type": "string",
                         "description": "A generic reference for the party",
-                        "example": "Employer",
+                        "examples": [
+                            "Employer"
+                        ],
                         "maxLength": 255
                     },
                     "account_party_uuid": {
@@ -8022,7 +8033,9 @@
                     "entity_name": {
                         "type": "string",
                         "description": "The actual name of the party. i.e. name of the company or person. Must be non-null in order for the document to [proceed to the signing stage](/operations/v1.documents.stage-transitions.signing)",
-                        "example": "Demo Inc.",
+                        "examples": [
+                            "Demo Inc."
+                        ],
                         "maxLength": 255
                     },
                     "address": {
@@ -8031,7 +8044,9 @@
                             "null"
                         ],
                         "description": "The party's address",
-                        "example": "1 Oxford Road\nHenley Bridge\nHB1 1PQ",
+                        "examples": [
+                            "1 Oxford Road\nHenley Bridge\nHB1 1PQ"
+                        ],
                         "maxLength": 255
                     },
                     "scope": {
@@ -8054,7 +8069,9 @@
                         ],
                         "format": "date-time",
                         "description": "When the link stops working. Defaults to 3 months from now; pass `null` for a link that never expires",
-                        "example": "2026-10-19T12:00:00Z"
+                        "examples": [
+                            "2026-10-19T12:00:00Z"
+                        ]
                     },
                     "message": {
                         "type": [
@@ -8062,7 +8079,9 @@
                             "null"
                         ],
                         "description": "A personal message shown to the user when they open the link",
-                        "example": "Hi Emily, please review the updated contract.",
+                        "examples": [
+                            "Hi Emily, please review the updated contract."
+                        ],
                         "maxLength": 65535
                     }
                 },
@@ -8078,7 +8097,9 @@
                         ],
                         "format": "date-time",
                         "description": "When the link stops working. Defaults to 3 months from now; pass `null` for a link that never expires",
-                        "example": "2026-10-19T12:00:00Z"
+                        "examples": [
+                            "2026-10-19T12:00:00Z"
+                        ]
                     }
                 },
                 "title": "StorePublicLinkRequest"
@@ -8090,13 +8111,17 @@
                         "type": "string",
                         "format": "uuid",
                         "description": "UUID of the [party](/#parties) the signatory will be signing for",
-                        "example": "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        "examples": [
+                            "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        ]
                     },
                     "email": {
                         "type": "string",
                         "format": "email",
                         "description": "The signatory's email address",
-                        "example": "miller@example.com",
+                        "examples": [
+                            "miller@example.com"
+                        ],
                         "maxLength": 255
                     },
                     "first_name": {
@@ -8104,7 +8129,9 @@
                             "string",
                             "null"
                         ],
-                        "example": "Emily",
+                        "examples": [
+                            "Emily"
+                        ],
                         "maxLength": 255
                     },
                     "last_name": {
@@ -8112,7 +8139,9 @@
                             "string",
                             "null"
                         ],
-                        "example": "Miller",
+                        "examples": [
+                            "Miller"
+                        ],
                         "maxLength": 255
                     },
                     "mobile_phone": {
@@ -8121,7 +8150,9 @@
                             "null"
                         ],
                         "description": "Mobile phone number, in E.164 format, as shown in the example",
-                        "example": "+447951123456",
+                        "examples": [
+                            "+447951123456"
+                        ],
                         "maxLength": 255
                     },
                     "title": {
@@ -8129,7 +8160,9 @@
                             "string",
                             "null"
                         ],
-                        "example": "Sales Manager",
+                        "examples": [
+                            "Sales Manager"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -8146,12 +8179,16 @@
                         "type": "string",
                         "format": "uuid",
                         "description": "The UUID received in the [Create document file storage upload URL](/operations/v1.file-uploads.document-file-storage.create) response",
-                        "example": "d16017e0-f60d-45b6-98cf-b1f41d0747fa"
+                        "examples": [
+                            "d16017e0-f60d-45b6-98cf-b1f41d0747fa"
+                        ]
                     },
                     "file_name": {
                         "type": "string",
                         "description": "The name of the file being uploaded",
-                        "example": "NDA_BigCorp.pdf",
+                        "examples": [
+                            "NDA_BigCorp.pdf"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -8167,14 +8204,18 @@
                     "name": {
                         "type": "string",
                         "description": "The name of the tag.",
-                        "example": "Warranty",
+                        "examples": [
+                            "Warranty"
+                        ],
                         "maxLength": 40
                     },
                     "color": {
                         "type": "string",
                         "description": "The color of the tag as a hex string.",
                         "pattern": "^#[0-9a-f]{6}$",
-                        "example": "#615fff"
+                        "examples": [
+                            "#615fff"
+                        ]
                     }
                 },
                 "required": [
@@ -8296,7 +8337,8 @@
                         "items": {
                             "type": "string",
                             "format": "uuid"
-                        }
+                        },
+                        "uniqueItems": true
                     }
                 },
                 "required": [
@@ -8711,7 +8753,9 @@
                     "file_name": {
                         "type": "string",
                         "description": "The new name of the attachment",
-                        "example": "Appendix_A.pdf",
+                        "examples": [
+                            "Appendix_A.pdf"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -8730,7 +8774,9 @@
                         ],
                         "format": "uuid",
                         "description": "UUID of the [document type](/#document-types) to assign to the document. Pass `null` to remove the\ncurrent document type. Use the [List document types](/operations/v1.document-types.index) endpoint to\ndiscover the document type UUIDs available in your account",
-                        "example": "58ac52bb-8885-4580-88c1-7a7bc772c87d"
+                        "examples": [
+                            "58ac52bb-8885-4580-88c1-7a7bc772c87d"
+                        ]
                     },
                     "external_signatory_invitation_message": {
                         "type": [
@@ -8743,7 +8789,9 @@
                     "name": {
                         "type": "string",
                         "description": "Must be a non-empty string.",
-                        "example": "Kundenvertrag Muster GmbH",
+                        "examples": [
+                            "Kundenvertrag Muster GmbH"
+                        ],
                         "maxLength": 255
                     },
                     "sequential_signing": {
@@ -8751,8 +8799,15 @@
                         "description": "When true, signatories will sign in ascending order of their `signing_order`. Cannot be changed if signing has started"
                     },
                     "signature_type": {
-                        "description": "Controls which [signature type](/#signature-types) will be used during signing. Cannot be changed if signing has started or if the value is inherited from a [template](/#templates)",
-                        "$ref": "#/components/schemas/SignatureSecurityLevel"
+                        "anyOf": [
+                            {
+                                "description": "Controls which [signature type](/#signature-types) will be used during signing. Cannot be changed if signing has started or if the value is inherited from a [template](/#templates)",
+                                "$ref": "#/components/schemas/SignatureSecurityLevel"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     }
                 },
                 "title": "UpdateDocumentRequest"
@@ -8769,7 +8824,9 @@
                         "type": "string",
                         "format": "uuid",
                         "description": "UUID of the [party](/#parties) the user belongs to",
-                        "example": "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        "examples": [
+                            "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        ]
                     },
                     "first_name": {
                         "type": [
@@ -8777,7 +8834,9 @@
                             "null"
                         ],
                         "description": "Cannot be updated if the document user's `has_account_user` field is true",
-                        "example": "Emily",
+                        "examples": [
+                            "Emily"
+                        ],
                         "maxLength": 255
                     },
                     "last_name": {
@@ -8786,7 +8845,9 @@
                             "null"
                         ],
                         "description": "Cannot be updated if the document user's `has_account_user` field is true",
-                        "example": "Miller",
+                        "examples": [
+                            "Miller"
+                        ],
                         "maxLength": 255
                     },
                     "title": {
@@ -8795,7 +8856,9 @@
                             "null"
                         ],
                         "description": "Cannot be updated if the document user's `has_account_user` field is true",
-                        "example": "Sales Manager",
+                        "examples": [
+                            "Sales Manager"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -8811,42 +8874,10 @@
                     "display_name": {
                         "type": "string",
                         "description": "The display name shown in the UI.",
-                        "example": "Discount Rate",
+                        "examples": [
+                            "Discount Rate"
+                        ],
                         "maxLength": 255
-                    },
-                    "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "A description of the metadata field.",
-                        "example": "The discount rate applied to the company valuation in a follow-on financing round.",
-                        "maxLength": 1024
-                    },
-                    "prompt": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "An AI prompt used for metadata extraction.",
-                        "example": "Extract the discount rate percentage from the document.",
-                        "maxLength": 1024
-                    },
-                    "keywords": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Keywords to help with metadata identification.",
-                        "example": "discount, rate, valuation",
-                        "maxLength": 1024
-                    },
-                    "is_contract_value": {
-                        "type": [
-                            "boolean",
-                            "null"
-                        ],
-                        "description": "Whether this is a contract value field. Can only be `true` when `value_type` is `currency` or `currency_duration`."
                     },
                     "select_values": {
                         "type": [
@@ -8857,6 +8888,46 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "A description of the metadata field.",
+                        "examples": [
+                            "The discount rate applied to the company valuation in a follow-on financing round."
+                        ],
+                        "maxLength": 1024
+                    },
+                    "prompt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "An AI prompt used for metadata extraction.",
+                        "examples": [
+                            "Extract the discount rate percentage from the document."
+                        ],
+                        "maxLength": 1024
+                    },
+                    "keywords": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Keywords to help with metadata identification.",
+                        "examples": [
+                            "discount, rate, valuation"
+                        ],
+                        "maxLength": 1024
+                    },
+                    "is_contract_value": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Whether this is a contract value field. Can only be `true` when `value_type` is `currency` or `currency_duration`."
                     },
                     "relevant_document_type_uuids": {
                         "type": [
@@ -8883,7 +8954,9 @@
                     "reference": {
                         "type": "string",
                         "description": "A generic reference for the party",
-                        "example": "Employer",
+                        "examples": [
+                            "Employer"
+                        ],
                         "maxLength": 255
                     },
                     "entity_name": {
@@ -8892,7 +8965,9 @@
                             "null"
                         ],
                         "description": "The actual name of the party. i.e. name of the company or person. Must be non-null in order for the document to [proceed to the signing stage](/operations/v1.documents.stage-transitions.signing)",
-                        "example": "Demo Inc.",
+                        "examples": [
+                            "Demo Inc."
+                        ],
                         "maxLength": 255
                     },
                     "address": {
@@ -8901,7 +8976,9 @@
                             "null"
                         ],
                         "description": "The party's address",
-                        "example": "1 Oxford Road\nHenley Bridge\nHB1 1PQ",
+                        "examples": [
+                            "1 Oxford Road\nHenley Bridge\nHB1 1PQ"
+                        ],
                         "maxLength": 255
                     },
                     "scope": {
@@ -8921,7 +8998,9 @@
                         ],
                         "format": "date-time",
                         "description": "When the link stops working. Pass `null` for a link that never expires",
-                        "example": "2026-10-19T12:00:00Z"
+                        "examples": [
+                            "2026-10-19T12:00:00Z"
+                        ]
                     },
                     "message": {
                         "type": [
@@ -8929,7 +9008,9 @@
                             "null"
                         ],
                         "description": "A personal message shown to the user when they open the link. Pass `null` to remove the message",
-                        "example": "Hi Emily, please review the updated contract.",
+                        "examples": [
+                            "Hi Emily, please review the updated contract."
+                        ],
                         "maxLength": 65535
                     }
                 },
@@ -8945,7 +9026,9 @@
                         ],
                         "format": "date-time",
                         "description": "When the link stops working. Pass `null` for a link that never expires",
-                        "example": "2026-10-19T12:00:00Z"
+                        "examples": [
+                            "2026-10-19T12:00:00Z"
+                        ]
                     }
                 },
                 "title": "UpdatePublicLinkRequest"
@@ -8958,7 +9041,9 @@
                         "type": "string",
                         "format": "uuid",
                         "description": "UUID of the [party](/#parties) the signatory will be signing for",
-                        "example": "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        "examples": [
+                            "595703a2-b7f6-4772-a4b7-ab2f9fac3a9f"
+                        ]
                     },
                     "first_name": {
                         "type": [
@@ -8966,7 +9051,9 @@
                             "null"
                         ],
                         "description": "Cannot be updated if the signatory's `has_account_user` field is true",
-                        "example": "Emily",
+                        "examples": [
+                            "Emily"
+                        ],
                         "maxLength": 255
                     },
                     "last_name": {
@@ -8975,7 +9062,9 @@
                             "null"
                         ],
                         "description": "Cannot be updated if the signatory's `has_account_user` field is true",
-                        "example": "Miller",
+                        "examples": [
+                            "Miller"
+                        ],
                         "maxLength": 255
                     },
                     "mobile_phone": {
@@ -8984,7 +9073,9 @@
                             "null"
                         ],
                         "description": "Mobile phone number, in E.164 format, as shown in the example",
-                        "example": "+447951123456",
+                        "examples": [
+                            "+447951123456"
+                        ],
                         "maxLength": 255
                     },
                     "title": {
@@ -8993,7 +9084,9 @@
                             "null"
                         ],
                         "description": "Cannot be updated if the signatory's `has_account_user` field is true",
-                        "example": "Sales Manager",
+                        "examples": [
+                            "Sales Manager"
+                        ],
                         "maxLength": 255
                     }
                 },
@@ -9005,14 +9098,18 @@
                     "name": {
                         "type": "string",
                         "description": "The name of the tag.",
-                        "example": "Warranty",
+                        "examples": [
+                            "Warranty"
+                        ],
                         "maxLength": 40
                     },
                     "color": {
                         "type": "string",
                         "description": "The color of the tag as a hex string.",
                         "pattern": "^#[0-9a-f]{6}$",
-                        "example": "#615fff"
+                        "examples": [
+                            "#615fff"
+                        ]
                     }
                 },
                 "title": "UpdateTagRequest"
@@ -9090,12 +9187,16 @@
                                 "message": {
                                     "type": "string",
                                     "description": "A human-readable description of the problem.",
-                                    "example": "These mandatory dynamic fields have no value: Start date, Contract volume."
+                                    "examples": [
+                                        "These mandatory dynamic fields have no value: Start date, Contract volume."
+                                    ]
                                 },
                                 "error_type": {
                                     "type": "string",
                                     "description": "An identifier for the type of error that occurred.",
-                                    "example": "mandatory_dynamic_field_without_value"
+                                    "examples": [
+                                        "mandatory_dynamic_field_without_value"
+                                    ]
                                 }
                             },
                             "required": [
@@ -9150,7 +9251,9 @@
                                 "error_type": {
                                     "type": "string",
                                     "description": "An identifier for the type of error that occurred. Only present when the request was denied by an account-level restriction (e.g. a credit limit) rather than a generic authorization failure.",
-                                    "example": "credit_limit_reached"
+                                    "examples": [
+                                        "credit_limit_reached"
+                                    ]
                                 }
                             },
                             "required": [
@@ -9189,12 +9292,16 @@
                                 "message": {
                                     "type": "string",
                                     "description": "A human-readable description of the problem.",
-                                    "example": "These mandatory dynamic fields have no value: Start date, Contract volume."
+                                    "examples": [
+                                        "These mandatory dynamic fields have no value: Start date, Contract volume."
+                                    ]
                                 },
                                 "error_type": {
                                     "type": "string",
                                     "description": "An identifier for the type of error that occurred.",
-                                    "example": "mandatory_dynamic_field_without_value"
+                                    "examples": [
+                                        "mandatory_dynamic_field_without_value"
+                                    ]
                                 }
                             },
                             "required": [

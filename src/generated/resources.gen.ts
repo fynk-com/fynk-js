@@ -50,6 +50,7 @@ export type {
   MinimalAccountResource,
   MultiFieldSettingsResource,
   MultiFieldType,
+  PhoneNumber,
   ProposalStatus,
   Scope,
   ShareableLinkResource,
