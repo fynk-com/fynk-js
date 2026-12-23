@@ -270,10 +270,6 @@ export type CreateDocumentFromPdfRequest = {
      */
     account_party_uuid?: string | null;
     /**
-     * If true, AI analysis results will be automatically applied to the document. If false (the default), AI analysis results must be manually applied
-     */
-    ai_analysis_auto_apply?: boolean;
-    /**
      * Email addresses of the user(s) from your account who should be given ownership of the new document
      */
     owner_emails?: Array<string>;
@@ -285,6 +281,10 @@ export type CreateDocumentFromPdfRequest = {
      * UUIDs of any [tags](https://app.fynk.com/v1/docs#/operations/v1.tags.index) to add to the document
      */
     tag_uuids?: Array<string>;
+    /**
+     * If true, AI analysis results will be automatically applied to the document. If false (the default), AI analysis results must be manually applied
+     */
+    ai_analysis_auto_apply?: boolean;
 };
 
 /**
@@ -300,6 +300,10 @@ export type CreateDocumentFromTemplateRequest = {
      */
     template_uuid: string;
     /**
+     * Email addresses of the user(s) from your account who should be given ownership of the new document
+     */
+    owner_emails?: Array<string>;
+    /**
      * Initial values for the document's dynamic fields.
      * Each key must identify a dynamic field on the template by either its `ref_uuid` or its `name`.
      * Values accept the same format as the [Update dynamic field](https://app.fynk.com/v1/docs#/operations/v1.documents.dynamic-fields.update) endpoint.
@@ -307,16 +311,6 @@ export type CreateDocumentFromTemplateRequest = {
     dynamic_field_values?: {
         [key: string]: null | Array<unknown> | boolean | number | string;
     };
-    /**
-     * If set, the document will be moved to this stage after creation.
-     * The default is `draft`.
-     * Depending on the template, moving to `signing` may require that the `dynamic_field_values`, `parties` and/or `signatories` fields are also provided.
-     */
-    initial_stage?: 'draft' | 'signing';
-    /**
-     * Email addresses of the user(s) from your account who should be given ownership of the new document
-     */
-    owner_emails?: Array<string>;
     /**
      * Party data to update on document creation, keyed by the party's `ref_uuid`, `reference`, or `entity_name` from the template.
      */
@@ -344,6 +338,12 @@ export type CreateDocumentFromTemplateRequest = {
             title?: string | null;
         }>;
     };
+    /**
+     * If set, the document will be moved to this stage after creation.
+     * The default is `draft`.
+     * Depending on the template, moving to `signing` may require that the `dynamic_field_values`, `parties` and/or `signatories` fields are also provided.
+     */
+    initial_stage?: 'draft' | 'signing' | null;
 };
 
 /**
@@ -834,6 +834,11 @@ export type MultiFieldSettingsResource = {
 export type MultiFieldType = 'id' | 'uuid' | 'bool' | 'date' | 'duration' | 'email' | 'list' | 'number' | 'currency' | 'currency_duration' | 'clause' | 'select' | 'multi_select' | 'text' | 'textarea' | 'timestamp' | 'array' | 'enum';
 
 /**
+ * PhoneNumber
+ */
+export type PhoneNumber = string;
+
+/**
  * ProposalStatus
  */
 export type ProposalStatus = 'open' | 'accepted' | 'rejected';
@@ -935,7 +940,7 @@ export type SignedUploadUrlResource = {
     /**
      * The HTTP method to use when uploading. Always POST.
      */
-    method: string;
+    method: 'POST';
     /**
      * Form fields to send in the body of the POST request, before the file contents
      */
@@ -1056,6 +1061,10 @@ export type StoreMetadataRequest = {
      */
     name: string;
     /**
+     * The possible values when `value_type` is `select` or `multi_select`.
+     */
+    select_values?: Array<string> | null;
+    /**
      * A description of the metadata field.
      */
     description?: string | null;
@@ -1071,10 +1080,6 @@ export type StoreMetadataRequest = {
      * Whether this is a contract value field. Can only be `true` when `value_type` is `currency` or `currency_duration`.
      */
     is_contract_value?: boolean | null;
-    /**
-     * The possible values when `value_type` is `select` or `multi_select`.
-     */
-    select_values?: Array<string> | null;
     /**
      * UUIDs of document types this metadata is relevant for. `null` means not relevant to any document types. `[]` (empty array) means relevant to all document types.
      */
@@ -1413,10 +1418,7 @@ export type UpdateDocumentRequest = {
      * When true, signatories will sign in ascending order of their `signing_order`. Cannot be changed if signing has started
      */
     sequential_signing?: boolean;
-    /**
-     * Controls which [signature type](https://app.fynk.com/v1/docs#/#signature-types) will be used during signing. Cannot be changed if signing has started or if the value is inherited from a [template](https://app.fynk.com/v1/docs#/#templates)
-     */
-    signature_type?: SignatureSecurityLevel;
+    signature_type?: SignatureSecurityLevel | null;
 };
 
 /**
@@ -1467,6 +1469,10 @@ export type UpdateMetadataRequest = {
      */
     display_name?: string;
     /**
+     * The possible values when `value_type` is `select` or `multi_select`.
+     */
+    select_values?: Array<string> | null;
+    /**
      * A description of the metadata field.
      */
     description?: string | null;
@@ -1482,10 +1488,6 @@ export type UpdateMetadataRequest = {
      * Whether this is a contract value field. Can only be `true` when `value_type` is `currency` or `currency_duration`.
      */
     is_contract_value?: boolean | null;
-    /**
-     * The possible values when `value_type` is `select` or `multi_select`.
-     */
-    select_values?: Array<string> | null;
     /**
      * UUIDs of document types this metadata is relevant for. `null` means not relevant to any document types. `[]` (empty array) means relevant to all document types.
      */
@@ -1936,11 +1938,11 @@ export type V1TemplatesIndexData = {
         /**
          * Name of the field to sort the response by. Default is `updated_at`
          */
-        sort_by?: 'name' | 'created_at' | 'updated_at' | 'archived_at';
+        sort_by?: 'name' | 'created_at' | 'updated_at' | 'archived_at' | null;
         /**
          * Default is `desc`
          */
-        sort_direction?: 'asc' | 'desc';
+        sort_direction?: 'asc' | 'desc' | null;
         page?: number | null;
         per_page?: number | null;
         filter?: {
@@ -2821,11 +2823,11 @@ export type V1DocumentsCommentsIndexData = {
         /**
          * Name of the field to sort the response by. The default is `updated_at`.
          */
-        sort_by?: 'created_at' | 'updated_at';
+        sort_by?: 'created_at' | 'updated_at' | null;
         /**
          * Default is `desc`
          */
-        sort_direction?: 'asc' | 'desc';
+        sort_direction?: 'asc' | 'desc' | null;
         filter?: {
             resolution_status?: CommentResolutionStatusFilter;
             scope?: Scope;
@@ -6957,11 +6959,11 @@ export type V1TagsIndexData = {
         /**
          * Name of the field to sort the response by. Default is `name`
          */
-        sort_by?: 'name';
+        sort_by?: 'name' | null;
         /**
          * Default is `asc`
          */
-        sort_direction?: 'asc' | 'desc';
+        sort_direction?: 'asc' | 'desc' | null;
         page?: number | null;
         per_page?: number | null;
     };
@@ -7290,11 +7292,11 @@ export type V1TeamsIndexData = {
         /**
          * Name of the field to sort the response by. Default is `name`
          */
-        sort_by?: 'name' | 'created_at';
+        sort_by?: 'name' | 'created_at' | null;
         /**
          * Default is `asc`
          */
-        sort_direction?: 'asc' | 'desc';
+        sort_direction?: 'asc' | 'desc' | null;
         page?: number | null;
         per_page?: number | null;
     };
