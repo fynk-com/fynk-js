@@ -4,6 +4,8 @@ export type ClientOptions = {
     baseUrl: 'https://app.fynk.com/v1/api' | (string & {});
 };
 
+export type Webhooks = WebhooksDocumentCheckpointApprovedWebhookRequest | WebhooksDocumentCheckpointCanceledWebhookRequest | WebhooksDocumentCheckpointRejectedWebhookRequest | WebhooksDocumentCommentCreatedWebhookRequest | WebhooksDocumentSignedByAllPartiesWebhookRequest | WebhooksDocumentMovedToStageSigningWebhookRequest | WebhooksDocumentPartyReadyForSigningWebhookRequest | WebhooksDocumentReminderCancellationNoticePeriodWebhookRequest | WebhooksDocumentReminderEffectiveWebhookRequest | WebhooksDocumentReminderExpiringWebhookRequest | WebhooksDocumentReminderRenewalWebhookRequest;
+
 /**
  * ApiIntegrationType
  */
@@ -135,6 +137,11 @@ export type BulkUpdateMetadataValueRequest = {
         value?: null | Array<unknown> | boolean | number | string;
     }>;
 };
+
+/**
+ * CheckpointDocumentStage
+ */
+export type CheckpointDocumentStage = 'review' | 'signing';
 
 /**
  * CloneGlobalTemplateRequest
@@ -347,6 +354,106 @@ export type CreateDocumentFromTemplateRequest = {
 };
 
 /**
+ * DocumentCheckpointApprovedWebhookEvent
+ */
+export type DocumentCheckpointApprovedWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.checkpoint.approved';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        checkpoint: WebhookCheckpointResource;
+    };
+};
+
+/**
+ * DocumentCheckpointCanceledWebhookEvent
+ */
+export type DocumentCheckpointCanceledWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.checkpoint.canceled';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        checkpoint: WebhookCheckpointResource;
+    };
+};
+
+/**
+ * DocumentCheckpointRejectedWebhookEvent
+ */
+export type DocumentCheckpointRejectedWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.checkpoint.rejected';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        checkpoint: WebhookCheckpointResource;
+    };
+};
+
+/**
+ * DocumentCommentCreatedWebhookEvent
+ */
+export type DocumentCommentCreatedWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.comment.created';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        comment: WebhookCommentResource;
+    };
+};
+
+/**
  * DocumentDetailResource
  */
 export type DocumentDetailResource = {
@@ -435,9 +542,58 @@ export type DocumentMinimalResource = {
 };
 
 /**
+ * DocumentMovedToStageSigningWebhookEvent
+ */
+export type DocumentMovedToStageSigningWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.moved_to_stage.signing';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+    };
+};
+
+/**
  * DocumentOrigin
  */
 export type DocumentOrigin = 'signed_pdf' | 'signed_pdf_external_account' | 'template' | 'scratch' | 'onboarding' | 'pdf';
+
+/**
+ * DocumentPartyReadyForSigningWebhookEvent
+ */
+export type DocumentPartyReadyForSigningWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.party.ready_for_signing';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        party: WebhookPartyResource;
+    };
+};
 
 /**
  * DocumentPartyResource
@@ -532,6 +688,118 @@ export type DocumentRelationshipResource = {
 export type DocumentRelationshipType = 'parent' | 'amendment' | 'renewal' | 'addition' | 'replacement' | 'termination';
 
 /**
+ * DocumentReminderCancellationNoticePeriodWebhookEvent
+ */
+export type DocumentReminderCancellationNoticePeriodWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.reminder.cancellation_notice_period';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        /**
+         * The date that the reminder is about
+         */
+        reminder_about_date: string;
+    };
+};
+
+/**
+ * DocumentReminderEffectiveWebhookEvent
+ */
+export type DocumentReminderEffectiveWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.reminder.effective';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        /**
+         * The date that the reminder is about
+         */
+        reminder_about_date: string;
+    };
+};
+
+/**
+ * DocumentReminderExpiringWebhookEvent
+ */
+export type DocumentReminderExpiringWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.reminder.expiring';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        /**
+         * The date that the reminder is about
+         */
+        reminder_about_date: string;
+    };
+};
+
+/**
+ * DocumentReminderRenewalWebhookEvent
+ */
+export type DocumentReminderRenewalWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.reminder.renewal';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+        /**
+         * The date that the reminder is about
+         */
+        reminder_about_date: string;
+    };
+};
+
+/**
  * DocumentRevisionPdfResource
  */
 export type DocumentRevisionPdfResource = {
@@ -551,6 +819,30 @@ export type DocumentRevisionPdfResource = {
      * When the revision was created
      */
     created_at: string | null;
+};
+
+/**
+ * DocumentSignedByAllPartiesWebhookEvent
+ */
+export type DocumentSignedByAllPartiesWebhookEvent = {
+    /**
+     * Unique ID for the event
+     */
+    uuid: string;
+    /**
+     * What kind of event in fynk you are being notified about
+     */
+    type: 'document.signed_by_all_parties';
+    /**
+     * When the event occurred
+     */
+    timestamp: string;
+    /**
+     * Type-specific data about the event
+     */
+    data: {
+        document: WebhookDocumentResource;
+    };
 };
 
 /**
@@ -1592,6 +1884,96 @@ export type UpdateTagRequest = {
      * The color of the tag as a hex string.
      */
     color?: string;
+};
+
+/**
+ * WebhookCheckpointResource
+ */
+export type WebhookCheckpointResource = {
+    uuid: string;
+    document_stage: CheckpointDocumentStage | null;
+};
+
+/**
+ * WebhookCommentResource
+ */
+export type WebhookCommentResource = {
+    uuid: string;
+    type: CommentType;
+};
+
+/**
+ * WebhookDelivery
+ */
+export type WebhookDelivery = {
+    /**
+     * One or more events. A single delivery may contain events of different types.
+     */
+    events: Array<WebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+/**
+ * WebhookDocumentResource
+ */
+export type WebhookDocumentResource = {
+    /**
+     * UUID of the document that the event is about
+     */
+    uuid: string;
+    name: string;
+};
+
+/**
+ * WebhookEvent
+ *
+ * An event of any type. The `type` field tells you which one it is.
+ */
+export type WebhookEvent = ({
+    type: 'document.checkpoint.approved';
+} & DocumentCheckpointApprovedWebhookEvent) | ({
+    type: 'document.checkpoint.canceled';
+} & DocumentCheckpointCanceledWebhookEvent) | ({
+    type: 'document.checkpoint.rejected';
+} & DocumentCheckpointRejectedWebhookEvent) | ({
+    type: 'document.comment.created';
+} & DocumentCommentCreatedWebhookEvent) | ({
+    type: 'document.signed_by_all_parties';
+} & DocumentSignedByAllPartiesWebhookEvent) | ({
+    type: 'document.moved_to_stage.signing';
+} & DocumentMovedToStageSigningWebhookEvent) | ({
+    type: 'document.party.ready_for_signing';
+} & DocumentPartyReadyForSigningWebhookEvent) | ({
+    type: 'document.reminder.cancellation_notice_period';
+} & DocumentReminderCancellationNoticePeriodWebhookEvent) | ({
+    type: 'document.reminder.effective';
+} & DocumentReminderEffectiveWebhookEvent) | ({
+    type: 'document.reminder.expiring';
+} & DocumentReminderExpiringWebhookEvent) | ({
+    type: 'document.reminder.renewal';
+} & DocumentReminderRenewalWebhookEvent);
+
+/**
+ * WebhookPartyResource
+ */
+export type WebhookPartyResource = {
+    uuid: string;
+    /**
+     * If the document containing this party was created from a template, this identifier will be the same as
+     * the `ref_uuid` of the corresponding party in the source template.
+     */
+    ref_uuid: string;
+    /**
+     * A generic reference for the party
+     */
+    reference: string | null;
+    /**
+     * The actual name of the party
+     */
+    entity_name: string | null;
 };
 
 export type V1DocumentsCreateFromPdfData = {
@@ -7454,3 +7836,201 @@ export type V1ApiTokensShowMeResponses = {
 };
 
 export type V1ApiTokensShowMeResponse = V1ApiTokensShowMeResponses[keyof V1ApiTokensShowMeResponses];
+
+export type WebhooksDocumentCheckpointApprovedWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentCheckpointApprovedWebhookRequest = {
+    body: WebhooksDocumentCheckpointApprovedWebhookPayload;
+    key: 'document.checkpoint.approved';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentCheckpointCanceledWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentCheckpointCanceledWebhookRequest = {
+    body: WebhooksDocumentCheckpointCanceledWebhookPayload;
+    key: 'document.checkpoint.canceled';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentCheckpointRejectedWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentCheckpointRejectedWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentCheckpointRejectedWebhookRequest = {
+    body: WebhooksDocumentCheckpointRejectedWebhookPayload;
+    key: 'document.checkpoint.rejected';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentCommentCreatedWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentCommentCreatedWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentCommentCreatedWebhookRequest = {
+    body: WebhooksDocumentCommentCreatedWebhookPayload;
+    key: 'document.comment.created';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentSignedByAllPartiesWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentSignedByAllPartiesWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentSignedByAllPartiesWebhookRequest = {
+    body: WebhooksDocumentSignedByAllPartiesWebhookPayload;
+    key: 'document.signed_by_all_parties';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentMovedToStageSigningWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentMovedToStageSigningWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentMovedToStageSigningWebhookRequest = {
+    body: WebhooksDocumentMovedToStageSigningWebhookPayload;
+    key: 'document.moved_to_stage.signing';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentPartyReadyForSigningWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentPartyReadyForSigningWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentPartyReadyForSigningWebhookRequest = {
+    body: WebhooksDocumentPartyReadyForSigningWebhookPayload;
+    key: 'document.party.ready_for_signing';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentReminderCancellationNoticePeriodWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentReminderCancellationNoticePeriodWebhookRequest = {
+    body: WebhooksDocumentReminderCancellationNoticePeriodWebhookPayload;
+    key: 'document.reminder.cancellation_notice_period';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentReminderEffectiveWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentReminderEffectiveWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderExpiringWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentReminderEffectiveWebhookRequest = {
+    body: WebhooksDocumentReminderEffectiveWebhookPayload;
+    key: 'document.reminder.effective';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentReminderExpiringWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentReminderExpiringWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderRenewalWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentReminderExpiringWebhookRequest = {
+    body: WebhooksDocumentReminderExpiringWebhookPayload;
+    key: 'document.reminder.expiring';
+    path?: never;
+    query?: never;
+};
+
+export type WebhooksDocumentReminderRenewalWebhookPayload = {
+    /**
+     * An event of any type. The `type` field tells you which one it is.
+     */
+    events: Array<DocumentReminderRenewalWebhookEvent | DocumentCheckpointApprovedWebhookEvent | DocumentCheckpointCanceledWebhookEvent | DocumentCheckpointRejectedWebhookEvent | DocumentCommentCreatedWebhookEvent | DocumentSignedByAllPartiesWebhookEvent | DocumentMovedToStageSigningWebhookEvent | DocumentPartyReadyForSigningWebhookEvent | DocumentReminderCancellationNoticePeriodWebhookEvent | DocumentReminderEffectiveWebhookEvent | DocumentReminderExpiringWebhookEvent>;
+    /**
+     * When the delivery was sent
+     */
+    timestamp: string;
+};
+
+export type WebhooksDocumentReminderRenewalWebhookRequest = {
+    body: WebhooksDocumentReminderRenewalWebhookPayload;
+    key: 'document.reminder.renewal';
+    path?: never;
+    query?: never;
+};
