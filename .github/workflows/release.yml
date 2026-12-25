@@ -4,9 +4,12 @@ name: Release
 # package to npm, where an owner has to approve it with 2FA before anybody can install it.
 #
 # There is no npm token: npm trusts this workflow (https://docs.npmjs.com/trusted-publishers). CONTRIBUTING.md has the setup.
+#
+# "Run workflow" hands the latest release to npm again, in case it did not get there.
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,7 +17,7 @@ permissions:
 jobs:
   pull-request:
     # Set at the end of the setup. Before the first release exists, the next version would be wrong.
-    if: vars.RELEASES_ENABLED == 'true'
+    if: vars.RELEASES_ENABLED == 'true' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -24,7 +27,6 @@ jobs:
       pull-requests: write
     outputs:
       released: ${{ steps.release.outputs.release_created }}
-      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
@@ -34,20 +36,32 @@ jobs:
         if: steps.release.outputs.pr
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          # Parsed in the script: GitHub evaluates this even if the step is skipped, and there is no JSON then.
+          PULL_REQUEST: ${{ steps.release.outputs.pr }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$(jq -r .headBranchName <<< "$PULL_REQUEST")"
 
   publish:
     needs: pull-request
-    if: needs.pull-request.outputs.released == 'true'
+    if: ${{ !cancelled() && vars.RELEASES_ENABLED == 'true' && (needs.pull-request.outputs.released == 'true' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
     permissions:
       contents: read
       id-token: write
     steps:
+      # The code of the release, because main can be ahead of it when the workflow is started by hand.
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.tag }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -56,7 +70,8 @@ jobs:
       - run: npm stage publish --access public
 
   notify:
-    needs: [pull-request, publish]
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -65,8 +80,8 @@ jobs:
       - name: Comment on the merged pull request that the version waits for approval
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.pull-request.outputs.version }}
+          TAG: ${{ needs.publish.outputs.tag }}
         run: |
-          number=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number')
+          number=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG/pulls" --jq '.[0].number')
           gh pr comment "$number" --repo "$GITHUB_REPOSITORY" --body \
-            "Version $VERSION is staged on npm. An owner can approve it with 2FA on npmjs.com, in the account settings under \"Staged Packages\"."
+            "Version ${TAG#v} is staged on npm. An owner can approve it with 2FA on npmjs.com, in the account settings under \"Staged Packages\"."
