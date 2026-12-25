@@ -59,7 +59,7 @@ We merge with "Squash and merge", so the title of the pull request becomes the c
 
 ## Releases
 
-All of these except `chore:` lead to a release. The workflow "Release" keeps a pull request open with the next version. Merging it creates the GitHub release and hands the package to npm. Nobody can install the version until an owner of the `@fynk` organisation approves it with 2FA, on npmjs.com or with `npm stage approve`. The workflow comments on the pull request when a version is waiting for that.
+All of these except `chore:` lead to a release. The workflow "Release" keeps a pull request open with the next version. Merging it creates the GitHub release and hands the package to npm. Nobody can install the version until an owner of the `@fynk` organisation approves it with 2FA, on npmjs.com or with `npm stage approve`. The workflow comments on the pull request when a version is waiting for that. If a release does not reach npm, start the workflow by hand with "Run workflow".
 
 Setup, once:
 
