@@ -5,7 +5,7 @@ name: Release
 #
 # There is no npm token: npm trusts this workflow (https://docs.npmjs.com/trusted-publishers). CONTRIBUTING.md has the setup.
 #
-# "Run workflow" hands the version on main to npm again, in case a release did not get there.
+# "Run workflow" hands the latest release to npm again, in case it did not get there.
 on:
   push:
     branches: [main]
@@ -42,25 +42,32 @@ jobs:
 
   publish:
     needs: pull-request
-    if: ${{ !cancelled() && (needs.pull-request.outputs.released == 'true' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !cancelled() && vars.RELEASES_ENABLED == 'true' && (needs.pull-request.outputs.released == 'true' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
     permissions:
       contents: read
       id-token: write
     steps:
+      # The code of the release, because main can be ahead of it when the workflow is started by hand.
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.tag }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: npm ci
       - run: npm run check
       - run: npm stage publish --access public
-      - id: version
-        run: echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
 
   notify:
     needs: publish
@@ -73,8 +80,8 @@ jobs:
       - name: Comment on the merged pull request that the version waits for approval
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.publish.outputs.version }}
+          TAG: ${{ needs.publish.outputs.tag }}
         run: |
-          number=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION/pulls" --jq '.[0].number')
+          number=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG/pulls" --jq '.[0].number')
           gh pr comment "$number" --repo "$GITHUB_REPOSITORY" --body \
-            "Version $VERSION is staged on npm. An owner can approve it with 2FA on npmjs.com, in the account settings under \"Staged Packages\"."
+            "Version ${TAG#v} is staged on npm. An owner can approve it with 2FA on npmjs.com, in the account settings under \"Staged Packages\"."
