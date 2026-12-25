@@ -1,6 +1,7 @@
 name: Something does not work
 description: A bug in the SDK, its types or its documentation
 labels: [bug]
+assignees: [wintoniak, "0xminik", lookaze, vinpogo]
 body:
   - type: markdown
     attributes:
