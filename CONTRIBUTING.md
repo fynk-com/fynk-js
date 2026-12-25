@@ -53,18 +53,19 @@ We merge with "Squash and merge", so the title of the pull request becomes the c
 
 - `feat:` for something new
 - `fix:` for a correction
-- `docs:` or `chore:` for everything that does not change the package
+- `docs:` for the README, the guide and `AGENTS.md`, which are part of the package
+- `chore:` for everything that does not change the package
 - `feat!:` or `fix!:` if people have to change their code
 
 ## Releases
 
-The workflow "Release" keeps a pull request open with the next version. Merging it creates the GitHub release and hands the package to npm. Nobody can install the version until an owner of the `@fynk` organisation approves it with 2FA, on npmjs.com or with `npm stage approve`.
+All of these except `chore:` lead to a release. The workflow "Release" keeps a pull request open with the next version. Merging it creates the GitHub release and hands the package to npm. Nobody can install the version until an owner of the `@fynk` organisation approves it with 2FA, on npmjs.com or with `npm stage approve`. The workflow comments on the pull request when a version is waiting for that.
 
 Setup, once:
 
 1. Remove `"private": true` from `package.json`. Until then npm refuses to publish the package.
 2. Publish version 0.1.0 by hand: `npm stage publish --access public`, then approve it.
 3. Create the GitHub release `v0.1.0` from the same commit. The workflow counts the next version from there.
-4. npm: add a trusted publisher for this repository with the workflow `release.yml` and the environment `npm`. Do this shortly before the next release: npm removes it again if nothing was published with it within two days.
+4. npm: add a trusted publisher for this repository with the workflow `release.yml` and the environment `npm`. Do this shortly before the next release: npm removes it again if nothing was published with it within two days. After the first release it stays.
 5. GitHub: create the environment `npm`, and allow Actions to create pull requests.
 6. GitHub: set the Actions variable `RELEASES_ENABLED` to `true`.

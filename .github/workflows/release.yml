@@ -24,6 +24,7 @@ jobs:
       pull-requests: write
     outputs:
       released: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
@@ -53,3 +54,19 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm stage publish --access public
+
+  notify:
+    needs: [pull-request, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment on the merged pull request that the version waits for approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pull-request.outputs.version }}
+        run: |
+          number=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number')
+          gh pr comment "$number" --repo "$GITHUB_REPOSITORY" --body \
+            "Version $VERSION is staged on npm. An owner can approve it with 2FA on npmjs.com, in the account settings under \"Staged Packages\"."

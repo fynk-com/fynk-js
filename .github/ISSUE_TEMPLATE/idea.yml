@@ -1,6 +1,7 @@
 name: Something is missing
 description: An idea for the SDK or the API
 labels: [enhancement]
+assignees: [wintoniak, "0xminik", lookaze, vinpogo]
 body:
   - type: textarea
     id: goal
