@@ -36,7 +36,7 @@ npm run build
 FYNK_TOKEN=... node examples/quickstart.mts
 ```
 
-The demo app in `examples/nda-nextjs` is a project of its own. To run it with your local changes:
+The demo apps in `examples/dpa-nextjs` and `examples/nda-nextjs` are projects of their own. To run one with your local changes:
 
 ```bash
 npm pack

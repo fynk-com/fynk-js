@@ -76,7 +76,7 @@ const { url } = await fynk.documents.users.personalLink.create(contract.uuid, si
 
 ## What you can build
 
-- **Customer portal:** a customer fills in a form and signs the contract on the spot. The [NDA demo](./examples/nda-nextjs) does exactly this with Next.js.
+- **Customer portal:** a customer fills in a form and signs the contract on the spot. The [DPA demo](./examples/dpa-nextjs) and the [NDA demo](./examples/nda-nextjs) do exactly this with Next.js.
 - **CRM and billing:** a deal is won, and the contract is on its way with the right names and prices.
 - **HR:** a new hire in your HR tool becomes an employment contract, without anyone copying data.
 - **AI agents:** your agent prepares the contract from a conversation. A person checks it and presses send.
