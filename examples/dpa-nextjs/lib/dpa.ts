@@ -64,7 +64,7 @@ export async function getDpa({ documentUuid, customerUuid }: DpaSession) {
       hasSigningLink: stage === 'signing' && customer?.has_account_user === false,
     };
   } catch (error) {
-    if (isNotFound(error)) return undefined;
+    if (hasStatus(error, 404)) return undefined;
     throw error;
   }
 }
@@ -76,13 +76,19 @@ export async function getSigningLink({ documentUuid, customerUuid }: DpaSession)
     // Each person has at most one active link.
     return (await personalLink.get(documentUuid, customerUuid)).url;
   } catch (error) {
-    if (!isNotFound(error)) throw error;
+    if (!hasStatus(error, 404)) throw error;
+  }
+  try {
     return (await personalLink.create(documentUuid, customerUuid)).url;
+  } catch (error) {
+    // After a double click, the other request may have created the link in the meantime.
+    if (!hasStatus(error, 409)) throw error;
+    return (await personalLink.get(documentUuid, customerUuid)).url;
   }
 }
 
-function isNotFound(error: unknown): boolean {
-  return error instanceof FynkApiError && error.status === 404;
+function hasStatus(error: unknown, status: number): boolean {
+  return error instanceof FynkApiError && error.status === status;
 }
 
 export function downloadDpa({ documentUuid }: DpaSession): Promise<Uint8Array> {

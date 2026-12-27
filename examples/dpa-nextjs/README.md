@@ -7,7 +7,7 @@ A customer fills in a form, signs your data processing agreement and downloads t
 You do this once, in fynk. You need a [fynk account](https://app.fynk.com/register): the API and pre-signed templates are part of the 14-day trial and of the Business and Pro plans.
 
 1. Add a DPA template to your account, for example [ours](https://fynk.com/en/templates/data-processing-agreement/), or use your own.
-2. Fill in everything that is the same for all customers: your company, the service, the categories of data, your security measures and your subprocessors. Only the name, the address and the contact person of the customer stay empty.
+2. Fill in everything that is the same for all customers: your company, the service, the categories of data, your security measures and your subprocessors. Only the name, the address and the contact person of the customer stay empty. The demo fills in the field `Customer contact person`. If your template has other fields that differ per customer, add them to `getValues()` in [`lib/dpa.ts`](./lib/dpa.ts).
 3. Make yourself the signatory of your party, and [pre-sign the template](https://help.fynk.com/en/articles/0838468-pre-sign-templates). This locks its text.
 
 ## Run it
@@ -37,6 +37,8 @@ Open http://localhost:3000.
 ## Before you put it online
 
 - Replace [`lib/limit.ts`](./lib/limit.ts) with a real rate limit and add a captcha, or put the form behind your login. Otherwise anybody can make your account send emails.
+- Whoever fills in the form can read the contract, also with the email address of somebody else. fynk checks the address with a one-time code before they sign. If your DPA is not public, confirm the address before you create the contract.
+- The demo does not store that the customer ticked the box. Save it with the time and the UUID of the contract.
 - The contract belongs to the browser that created it, through a signed cookie. If customers should find it again later, store its UUID with their account.
 - With more than a few customers, use a [webhook](../../docs/guide.md#webhooks) instead of asking fynk for the stage.
 - Have a lawyer check the DPA before you sign the template.
