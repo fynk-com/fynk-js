@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: [/, /examples/nda-nextjs]
+    directories: [/, /examples/dpa-nextjs, /examples/nda-nextjs]
     schedule:
       interval: weekly
     commit-message:

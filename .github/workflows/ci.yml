@@ -56,6 +56,10 @@ jobs:
         working-directory: examples/nda-nextjs
       - run: npm run build
         working-directory: examples/nda-nextjs
+      - run: npm install --no-save ../../fynk-sdk-*.tgz
+        working-directory: examples/dpa-nextjs
+      - run: npm run build
+        working-directory: examples/dpa-nextjs
 
   # Only the package itself has to work with Node 20, the development tools need a newer version.
   package:
