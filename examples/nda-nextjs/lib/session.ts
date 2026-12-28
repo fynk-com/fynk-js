@@ -33,6 +33,16 @@ export async function readSession(): Promise<NdaSession | undefined> {
   return isValid ? { documentUuid, visitorUuid } : undefined;
 }
 
+/**
+ * For the buttons on the page of a contract. Returns undefined if this browser has created another contract since the
+ * page was opened, so that nobody signs or downloads a contract other than the one they see.
+ */
+export async function readSessionOfForm(request: Request): Promise<NdaSession | undefined> {
+  const shown = (await request.formData()).get('documentUuid');
+  const session = await readSession();
+  return session?.documentUuid === shown ? session : undefined;
+}
+
 /** Uses the API token as the key, so that you need no second secret. With a new token, visitors start over. */
 function sign(value: string): string {
   return createHmac('sha256', process.env.FYNK_TOKEN ?? '')
