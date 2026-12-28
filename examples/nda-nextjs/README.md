@@ -30,6 +30,7 @@ Open http://localhost:3000. The first contract copies the [Mutual NDA](https://f
 ## Before you put it online
 
 - Replace [`lib/limit.ts`](./lib/limit.ts) with a real rate limit and add a captcha. Otherwise anybody can make your account send emails.
+- Whoever fills in the form can read the contract and download the signed PDF, also with the email address of somebody else. fynk checks the address with a one-time code before they sign. If only the person behind the address may see the contract, confirm the address before you create it.
 - The contract belongs to the browser that created it, through a signed cookie. If visitors should find it again later, add a login.
 - With more than a few visitors, use a [webhook](../../docs/guide.md#webhooks) instead of asking fynk for the stage.
 - Put the terms of your company into [`lib/terms.ts`](./lib/terms.ts), and have a lawyer check the NDA.
