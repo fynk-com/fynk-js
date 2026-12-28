@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/fynk-com/fynk-js/compare/v0.2.0...v0.2.1) (2026-12-28)
+
+
+### Documentation
+
+* add a DPA demo with Next.js ([#17](https://github.com/fynk-com/fynk-js/issues/17)) ([fdda24f](https://github.com/fynk-com/fynk-js/commit/fdda24f544f5c2e71070fae744e5be016344f557))
+
 ## [0.2.0](https://github.com/fynk-com/fynk-js/compare/v0.1.0...v0.2.0) (2026-12-25)
 
 
