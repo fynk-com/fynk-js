@@ -37,7 +37,7 @@ Open http://localhost:3000.
 ## Before you put it online
 
 - Replace [`lib/limit.ts`](./lib/limit.ts) with a real rate limit and add a captcha, or put the form behind your login. Otherwise anybody can make your account send emails.
-- Whoever fills in the form can read the contract, also with the email address of somebody else. fynk checks the address with a one-time code before they sign. If your DPA is not public, confirm the address before you create the contract.
+- Whoever fills in the form can read the contract and, once it is signed, download the PDF with both signatures, also with the email address of somebody else. fynk checks the address with a one-time code before they sign, but the demo does not check it. If only the customer should see the contract and the PDF, confirm the address before you create the contract.
 - The demo does not store that the customer ticked the box. Save it with the time and the UUID of the contract.
 - The contract belongs to the browser that created it, through a signed cookie. If customers should find it again later, store its UUID with their account.
 - With more than a few customers, use a [webhook](../../docs/guide.md#webhooks) instead of asking fynk for the stage.

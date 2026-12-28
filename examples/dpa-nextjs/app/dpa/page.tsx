@@ -7,6 +7,7 @@ export default async function Page() {
   const session = await readSession();
   const dpa = session && (await getDpa(session));
   if (!dpa) redirect('/');
+  const shownContract = <input type="hidden" name="documentUuid" value={session.documentUuid} />;
 
   if (dpa.isSigned) {
     return (
@@ -16,9 +17,10 @@ export default async function Page() {
         </div>
         <h1>Signed</h1>
         <p className="lead">Both sides have signed. Your copy is ready.</p>
-        <a className="button" href="/dpa/pdf">
-          Download the PDF
-        </a>
+        <form action="/dpa/pdf" method="post">
+          {shownContract}
+          <button type="submit">Download the PDF</button>
+        </form>
       </section>
     );
   }
@@ -35,6 +37,7 @@ export default async function Page() {
       {dpa.hasSigningLink ? (
         <>
           <form action="/dpa/sign" method="post" target="_blank" rel="noopener">
+            {shownContract}
             <button type="submit">Read and sign</button>
           </form>
           <p className="hint">The contract opens in a new tab. This page updates by itself.</p>

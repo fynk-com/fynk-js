@@ -1,9 +1,9 @@
 import { getDpa, getSigningLink } from '@/lib/dpa';
-import { readSession } from '@/lib/session';
+import { readSessionOfForm } from '@/lib/session';
 
 /** A POST, so that only a click on the button on this site leads to the link. */
-export async function POST() {
-  const session = await readSession();
+export async function POST(request: Request) {
+  const session = await readSessionOfForm(request);
   const dpa = session && (await getDpa(session));
   const location = session && dpa?.hasSigningLink ? await getSigningLink(session) : '/dpa';
 

@@ -1,10 +1,11 @@
 import { downloadDpa, getDpa } from '@/lib/dpa';
-import { readSession } from '@/lib/session';
+import { readSessionOfForm } from '@/lib/session';
 
-export async function GET() {
-  const session = await readSession();
+/** A POST, so that the page can say which contract it shows without a UUID in the address. */
+export async function POST(request: Request) {
+  const session = await readSessionOfForm(request);
   const dpa = session && (await getDpa(session));
-  if (!session || !dpa?.isSigned) return new Response('Not found', { status: 404 });
+  if (!session || !dpa?.isSigned) return new Response(null, { status: 303, headers: { Location: '/dpa' } });
 
   const pdf = await downloadDpa(session);
   return new Response(new Uint8Array(pdf), {
