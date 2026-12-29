@@ -16,6 +16,16 @@ Open http://localhost:3000. The first contract copies the [Mutual NDA](https://f
 
 > This sends real contracts. fynk emails the address in the form and the one in `FYNK_SIGNER_EMAIL`, so use two addresses of your own. For the form, take one that is not a user of your fynk account, for example `you+visitor@your-company.com`: only such people get a signing link, users of your account sign from the email.
 
+## What the template needs
+
+The copy of our Mutual NDA works as it is. The demo fills in the names of both parties, both signatories and all fields of the template, with the values from [`lib/terms.ts`](./lib/terms.ts). If you change the template or use your own, make sure that it has:
+
+- two parties with a signature block each
+- a value in `lib/terms.ts` for every mandatory field, under the exact name of the field
+- no address in its text, or an `address` for that party, in the template or in `createNda()` in [`lib/nda.ts`](./lib/nda.ts)
+
+fynk only checks this when a contract goes out. If something is missing, the form shows an error, and the log of the server says what fynk needs.
+
 ## How it works
 
 | File                                               | What it does                                                      |

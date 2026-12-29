@@ -42,7 +42,17 @@ const signatory = signatories.find(({ email }) => email === signer.email)!;
 const { url } = await fynk.documents.users.personalLink.create(document.uuid, signatory.uuid);
 ```
 
-The link only works for people with `has_account_user: false`. Users of the fynk account, often the person you are working for, sign from the email or in fynk, and `create()` fails for them. Each person has at most one active link. A second `create()` fails with 409, so use `personalLink.get()` first when the link may exist. Give the link only to the person it is for, and do not log it.
+The link only works for people with `has_account_user: false`. Users of the fynk account, often the person you are working for, sign from the email or in fynk, and `create()` fails for them. Each person has at most one active link. A second `create()` fails with 409, so use `personalLink.get()` first when the link may exist, and again after a 409: a double click can create it in between. Give the link only to the person it is for, and do not log it.
+
+## Before you build on a template
+
+Read it with `fynk.templates.get(templateUuid)` first. fynk only checks a contract when it goes out, so a draft works even if something is missing.
+
+- If the user says that their side is pre-signed: the party without a signatory is the customer. Find it in the code, do not ask for it or add a setting for it. Add a signatory only for the customer.
+- Fill in every dynamic field that has no value. Use what the form asks for anyway, and add a question for the rest. fynk refuses to send while a field with `is_mandatory: true` is empty.
+- Tell the user what is missing or looks like a placeholder on their own side: a field that is the same for every contract, the name of their party, or its `address`. Without an address, sending fails if the text of the contract shows it. You cannot change a template, and neither can the user while it is pre-signed: they have to remove their signature, add what is missing and pre-sign again.
+- Ask the user to check in fynk that the template is pre-signed. The API does not say so.
+- Submit the form once as a draft, and tell the user which one to open.
 
 ## Other tasks
 
@@ -58,7 +68,7 @@ The link only works for people with `has_account_user: false`. Users of the fynk
 
 ## When a request fails
 
-`FynkApiError` has `status`, `message`, `errorType`, `validationErrors` and `body`.
+`FynkApiError` has `status`, `message`, `errorType`, `validationErrors` and `body`. Log `status` and `message` on the server when a form fails, otherwise nobody finds out what was missing. Show visitors a general message.
 
 | Status | Usual reason                                                                                                                                     |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |

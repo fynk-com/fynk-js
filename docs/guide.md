@@ -1,6 +1,8 @@
 # Guide
 
 - [Templates, parties and fields](#templates-parties-and-fields)
+- [What a template needs](#what-a-template-needs)
+- [Pre-signed templates](#pre-signed-templates)
 - [Create a document from a PDF](#create-a-document-from-a-pdf)
 - [Signing links](#signing-links)
 - [Download the PDF](#download-the-pdf)
@@ -25,9 +27,47 @@ const document = await fynk.documents.createFromTemplate({
 
 `parties` and `signatories` are objects, not lists. The key says which party of the template you mean: its `reference` (`Employee` in this example), its `ref_uuid` or its `entity_name`.
 
-To send a contract, every party with a signature block needs a signatory, also your own. If something is missing, you get a 409 error whose message says what, and no contract is created.
-
 Responses leave out `dynamic_fields`, `signatories` and other parts that the roles of your token do not allow you to read.
+
+## What a template needs
+
+fynk checks a contract when it goes out for signature, not when you create a draft. So a draft can work although something is missing. Each party gets its details either in the template or in your call:
+
+|                          | In the template, when it is the same for every contract                | In the call, when it differs                |
+| ------------------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
+| Name of each party       | Name of the party                                                      | `parties: { Employee: { entity_name } }`    |
+| Address of each party    | Address of the party. Only needed if the text of the contract shows it | `parties: { Employee: { address } }`        |
+| Who signs for each party | Signatory of the party                                                 | `signatories: { Employee: [{ email, … }] }` |
+| Mandatory dynamic fields | Value of the field                                                     | `dynamic_field_values: { 'Job Title': … }`  |
+| Signature blocks         | One for each party that signs                                          | Not possible                                |
+
+This applies to your own party too. If something is missing when you send, you get a 409 error whose message says what, for example `These parties have no address, although it is used in the document content`. With `initial_stage: 'signing'`, no contract is created then. After `moveToSigning()`, it stays a draft.
+
+fynk does not complain about an empty field that is not mandatory. Mark every field that must not stay empty as mandatory.
+
+You prepare the template in fynk. The SDK can read templates and copy ready-made ones, but not change them.
+
+## Pre-signed templates
+
+If you [pre-sign a template](https://help.fynk.com/en/articles/0838468-pre-sign-templates), fynk adds your signature as soon as a contract goes out, and only the other side has to sign. Pre-signing locks the text, the fields and the parties of the template, so do it last:
+
+1. Fill in your own party: its name, its address if the text shows it, and every field that is the same for all contracts.
+2. Leave the name, the address and the signatory of the other party empty, and mark the fields that stay open as mandatory.
+3. Make yourself the signatory of your party and pre-sign.
+
+If you forgot something, remove your signature, add what is missing and pre-sign again. The UUID of the template stays the same.
+
+Your code then only adds the other party. It can find out by itself which one that is and what is still open:
+
+```ts
+const { parties, signatories = [], dynamic_fields = [] } = await fynk.templates.get(templateUuid);
+
+// Whoever pre-signed is a signatory of the template. The party without one is your customer.
+const customer = parties.find((party) => !signatories.some(({ party_uuid }) => party_uuid === party.uuid));
+const openFields = dynamic_fields.filter(({ value }) => value === null || value === '');
+```
+
+The API does not say whether a template is pre-signed, and the PDF of a draft shows `Signature pending` for both sides. Check it in fynk: without your signature, contracts go out all the same, but fynk emails you to sign each one.
 
 ## Create a document from a PDF
 
