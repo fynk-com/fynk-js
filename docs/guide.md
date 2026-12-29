@@ -60,7 +60,8 @@ If you forgot something, remove your signature, add what is missing and pre-sign
 Your code then only adds the other party. It can find out by itself which one that is and what is still open:
 
 ```ts
-const { parties, signatories = [], dynamic_fields = [] } = await fynk.templates.get(templateUuid);
+const { parties, signatories, dynamic_fields } = await fynk.templates.get(templateUuid);
+if (!signatories || !dynamic_fields) throw new Error('The token needs the roles Template Reader and Document Reader');
 
 // Whoever pre-signed is a signatory of the template. The party without one is your customer.
 const customer = parties.find((party) => !signatories.some(({ party_uuid }) => party_uuid === party.uuid));

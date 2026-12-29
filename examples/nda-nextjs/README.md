@@ -18,7 +18,9 @@ Open http://localhost:3000. The first contract copies the [Mutual NDA](https://f
 
 ## What the template needs
 
-The copy of our Mutual NDA works as it is. The demo fills in the names of both parties, both signatories and all fields of the template, with the values from [`lib/terms.ts`](./lib/terms.ts). If you change the template or use your own, make sure that it has:
+The copy of our Mutual NDA works as it is. The demo fills in the names of both parties, both signatories and all fields of the template, with the values from [`lib/terms.ts`](./lib/terms.ts). You can change the text of the copy in fynk. To use a template of your own instead, put its name into `TEMPLATE_NAME` in [`lib/nda.ts`](./lib/nda.ts): the demo finds the template by its exact name, and copies ours if there is none.
+
+In both cases, make sure that the template has:
 
 - two parties with a signature block each
 - a value in `lib/terms.ts` for every mandatory field, under the exact name of the field

@@ -46,7 +46,7 @@ The link only works for people with `has_account_user: false`. Users of the fynk
 
 ## Before you build on a template
 
-Read it with `fynk.templates.get(templateUuid)` first. fynk only checks a contract when it goes out, so a draft works even if something is missing.
+Read it with `fynk.templates.get(templateUuid)` first. fynk only checks a contract when it goes out, so a draft works even if something is missing. If the response has no `signatories` or no `dynamic_fields`, do not treat them as empty: the token lacks a role. It needs Template Reader and Document Reader.
 
 - If the user says that their side is pre-signed: the party without a signatory is the customer. Find it in the code, do not ask for it or add a setting for it. Add a signatory only for the customer.
 - Fill in every dynamic field that has no value. Use what the form asks for anyway, and add a question for the rest. fynk refuses to send while a field with `is_mandatory: true` is empty.
