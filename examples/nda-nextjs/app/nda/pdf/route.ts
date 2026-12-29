@@ -1,10 +1,11 @@
 import { downloadNda, getNda } from '@/lib/nda';
-import { readSession } from '@/lib/session';
+import { readSessionOfForm } from '@/lib/session';
 
-export async function GET() {
-  const session = await readSession();
+/** A POST, so that the page can say which contract it shows without a UUID in the address. */
+export async function POST(request: Request) {
+  const session = await readSessionOfForm(request);
   const nda = session && (await getNda(session));
-  if (!session || !nda?.isSigned) return new Response('Not found', { status: 404 });
+  if (!session || !nda?.isSigned) return new Response(null, { status: 303, headers: { Location: '/nda' } });
 
   const pdf = await downloadNda(session);
   return new Response(new Uint8Array(pdf), {
