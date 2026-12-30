@@ -1,6 +1,6 @@
 {
   "name": "@fynk/sdk",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Official fynk SDK: create contracts from templates, send them for e-signature (SES, AES, QES) and get the signed PDF",
   "keywords": [
     "fynk",
