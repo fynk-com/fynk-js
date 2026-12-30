@@ -7,8 +7,19 @@ A customer fills in a form, signs your data processing agreement and downloads t
 You do this once, in fynk. You need a [fynk account](https://app.fynk.com/register): the API and pre-signed templates are part of the 14-day trial and of the Business and Pro plans.
 
 1. Add a DPA template to your account, for example [ours](https://fynk.com/en/templates/data-processing-agreement/), or use your own.
-2. Fill in everything that is the same for all customers: your company, the service, the categories of data, your security measures and your subprocessors. Only the name, the address and the contact person of the customer stay empty. The demo fills in the field `Customer contact person`. If your template has other fields that differ per customer, add them to `getValues()` in [`lib/dpa.ts`](./lib/dpa.ts).
-3. Make yourself the signatory of your party, and [pre-sign the template](https://help.fynk.com/en/articles/0838468-pre-sign-templates). This locks its text.
+2. Fill in everything that is the same for all customers, see [below](#what-the-template-needs).
+3. Make yourself the signatory of your party, and [pre-sign the template](https://help.fynk.com/en/articles/0838468-pre-sign-templates). Do this last, because it locks the text, the fields and the parties. If you forgot something, remove your signature, add it and pre-sign again.
+
+### What the template needs
+
+fynk only checks this when a contract goes out. If something is missing, the form shows an error, and the log of the server says what fynk needs. For [our template](https://fynk.com/en/templates/data-processing-agreement/), this is the list:
+
+- **Your company:** the name and the address of the party `Provider`. The text shows both.
+- **Fields to fill in:** `Agreement`, `Service`, `Provider contact person`, `Provider Security Contact` and `Governing Member State`.
+- **Fields to check:** these already have a value, but it may not fit your service. In `Approved Subprocessors`, replace `[link]` with the address of your list. The others are `Categories of Personal Data`, `Categories of Data Subjects`, `Special Category Data`, `Nature of Processing`, `Frequency of Transfer`, `Technical and organizational measures`, `Security Policy`, `Customer role`, `UK jurisdiction` and `CCPA service provider`.
+- **Leave empty:** the name, the address and the signatory of the party `Customer`, and the field `Customer contact person`. The demo fills them in.
+
+For your own template, the same rules apply: two parties with a signature block each, your side complete, the side of the customer empty. If other fields differ per customer, mark them as mandatory and add them to `getValues()` in [`lib/dpa.ts`](./lib/dpa.ts).
 
 ## Run it
 
