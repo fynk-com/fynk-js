@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/fynk-com/fynk-js/compare/v0.2.1...v0.2.2) (2026-12-30)
+
+
+### Documentation
+
+* say what a template needs before a contract can go out ([#22](https://github.com/fynk-com/fynk-js/issues/22)) ([2d199ae](https://github.com/fynk-com/fynk-js/commit/2d199aeb169a71d7fc7875181f20a7bafe9fcf80))
+
 ## [0.2.1](https://github.com/fynk-com/fynk-js/compare/v0.2.0...v0.2.1) (2026-12-28)
 
 
